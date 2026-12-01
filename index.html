@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لوحة التحكم الرئيسية — مصطفى الشربنوبي</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="js/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Red+Hat+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="bg-surface text-on-surface font-body">
+  <div id="fileNotice" class="hidden bg-warning-container text-on-warning-container border-b border-warning px-6 py-3 text-center font-label text-label-md">
+    تنبيه: تم فتح الملف مباشرة عبر بروتوكول file://. لتفعيل وحدات JavaScript وربط Firebase، يرجى تشغيل ملف <strong>start-server.bat</strong> أو فتح المشروع عبر Live Server.
+  </div>
+  <script>if (location.protocol === 'file:') document.getElementById('fileNotice').classList.remove('hidden');</script>
+
+  <div class="min-h-screen flex bg-surface overflow-x-hidden">
+    <aside id="appSidebar"></aside>
+
+    <div class="flex-1 flex flex-col min-w-0">
+      <header id="appHeader"></header>
+
+      <main class="flex-1 p-gutter-lg flex flex-col gap-section">
+        <!-- Page Title Row -->
+        <div class="flex items-center justify-between gap-gutter-md flex-wrap">
+          <div>
+            <h2 class="font-headline text-headline-lg text-primary">لوحة التحكم الرئيسية</h2>
+            <p class="font-body text-body-md text-on-surface-variant">ملخص الأداء المالي وحركة مخزون الآيفون والإكسسوارات المتزامن لحظياً مع Firebase</p>
+          </div>
+          <div class="flex items-center gap-gutter-sm bg-surface-card border border-outline-variant px-gutter-md py-2 rounded-md">
+            <span class="material-symbols-outlined text-primary text-[18px]" aria-hidden="true">calendar_today</span>
+            <span id="todayDateLabel" class="font-label text-label-md text-on-surface tabular-nums"></span>
+          </div>
+        </div>
+
+        <!-- Top KPI Summary Cards (6 Cards Grid) -->
+        <section id="kpiGrid" aria-label="المؤشرات الرئيسية" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-md items-stretch">
+          <!-- Populated dynamically from Firebase -->
+        </section>
+
+        <!-- Analytics & Visuals Section -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md items-stretch">
+          <!-- Dual-Line / Area Chart (8 cols) -->
+          <article class="lg:col-span-8 bg-surface-card border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+            <header class="flex items-center justify-between gap-gutter-md flex-wrap">
+              <div>
+                <h3 class="font-title text-title-lg text-primary">حركة المبيعات والأرباح</h3>
+                <p class="font-label text-label-sm text-on-surface-variant">مقارنة المبيعات اليومية بصافي الربح خلال آخر 7 أيام</p>
+              </div>
+              <div class="flex items-center gap-gutter-md">
+                <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-primary">
+                  <span class="w-3 h-3 rounded-full bg-primary"></span>
+                  <span>المبيعات</span>
+                </span>
+                <span class="inline-flex items-center gap-gutter-xs font-label text-label-sm text-on-accent-container">
+                  <span class="w-3 h-3 rounded-full bg-accent"></span>
+                  <span>الأرباح الصافية</span>
+                </span>
+              </div>
+            </header>
+
+            <div id="salesChartContainer" class="w-full pt-gutter-sm relative"></div>
+          </article>
+
+          <!-- Top Selling Devices Widget (4 cols) -->
+          <article class="lg:col-span-4 bg-surface-card border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <h3 class="font-title text-title-lg text-primary">أكثر الأجهزة مبيعاً</h3>
+              <span class="font-label text-label-sm text-on-surface-variant">حسب السجل</span>
+            </header>
+            <div id="topDevicesContainer" class="flex flex-col gap-gutter-md"></div>
+          </article>
+        </section>
+
+        <!-- Actionable Alerts Panel -->
+        <section aria-label="تنبيهات المخزون" class="bg-surface-card border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+          <header class="flex items-center justify-between gap-gutter-md flex-wrap">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="w-9 h-9 rounded-md bg-warning-container text-on-warning-container flex items-center justify-center">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications_active</span>
+              </span>
+              <div>
+                <h3 class="font-title text-title-lg text-primary">تنبيهات المخزون والأجهزة منخفضة الكمية</h3>
+                <p class="font-label text-label-sm text-on-surface-variant">أصناف وصلت للحد الأدنى أو أجهزة تجاوزت 30 يوماً بالمخزن</p>
+              </div>
+            </div>
+            <span id="alertsCountBadge" class="font-label text-label-sm bg-error-container text-on-error-container px-gutter-sm py-1 rounded-full tabular-nums">0 تنبيهات</span>
+          </header>
+
+          <div id="alertsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Quick Restock Modal -->
+  <div id="restockModal" class="hidden fixed inset-0 z-50 bg-sidebar/70 flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="modal-animate bg-surface-card border border-outline-variant rounded-xl w-full max-w-md overflow-hidden">
+      <header class="bg-primary text-on-primary px-6 py-4 flex items-center justify-between">
+        <h3 class="font-headline text-headline-md">إعادة طلب وتوريد كمية</h3>
+        <button type="button" id="closeRestockModal" class="w-8 h-8 rounded bg-sidebar text-on-sidebar flex items-center justify-center">
+          <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      </header>
+      <form id="restockForm" class="p-6 flex flex-col gap-4">
+        <input type="hidden" id="restockAccId">
+        <div>
+          <span class="font-label text-label-sm text-on-surface-variant">الصنف:</span>
+          <p id="restockAccName" class="font-title text-title-md text-primary mt-0.5"></p>
+        </div>
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm text-on-surface-variant">الكمية المضافة للمخزن</span>
+          <input type="number" id="restockQty" min="1" value="15" required class="rounded border border-outline-variant bg-surface px-3 py-2 font-mono text-mono-lg text-primary">
+        </label>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="cancelRestockBtn" class="px-4 py-2 rounded border border-outline-variant text-on-surface font-label text-label-md">إلغاء</button>
+          <button type="submit" class="px-5 py-2 rounded bg-accent hover:bg-accent-hover text-on-accent font-label text-label-lg">تأكيد التوريد</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="printArea"></div>
+  <script type="module" src="js/pages/dashboard.js"></script>
+</body>
+</html>

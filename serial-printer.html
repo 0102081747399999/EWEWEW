@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>طباعة السيريال فقط — مصطفى الشربنوبي</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="js/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Red+Hat+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="bg-surface text-on-surface font-body">
+  <div id="fileNotice" class="hidden bg-warning-container text-on-warning-container border-b border-warning px-6 py-3 text-center font-label text-label-md">
+    تنبيه: تم فتح الملف مباشرة عبر بروتوكول file://. لتفعيل وحدات JavaScript وربط Firebase، يرجى تشغيل ملف <strong>start-server.bat</strong> أو فتح المشروع عبر Live Server.
+  </div>
+  <script>if (location.protocol === 'file:') document.getElementById('fileNotice').classList.remove('hidden');</script>
+
+  <div class="min-h-screen flex bg-surface overflow-x-hidden">
+    <aside id="appSidebar"></aside>
+
+    <div class="flex-1 flex flex-col min-w-0">
+      <header id="appHeader"></header>
+
+      <main class="flex-1 p-gutter-lg flex flex-col gap-gutter-lg min-w-0">
+        <div class="flex items-center justify-between gap-gutter-md flex-wrap">
+          <div>
+            <h2 class="font-headline text-headline-lg text-primary">طباعة السيريال فقط (ملصقات مستقلة بدون أسعار)</h2>
+            <p class="font-body text-body-md text-on-surface-variant">أداة سريعة لطباعة ملصق السيريال أو الـ IMEI مع اسم المحل والباركود فقط دون إظهار أي أسعار أو بيانات فاتورة</p>
+          </div>
+          <button type="button" id="printAllSerialsBtn" class="inline-flex items-center gap-gutter-sm px-gutter-lg py-3 rounded bg-accent hover:bg-accent-hover text-on-accent font-label text-label-lg">
+            <span class="material-symbols-outlined text-[20px]">print</span>
+            <span>طباعة السيريال فقط (<span id="totalLabelsCount">0</span> ملصق)</span>
+          </button>
+        </div>
+
+        <!-- Top Input Section -->
+        <section class="bg-surface-card border border-outline-variant rounded-xl p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-sm items-center">
+            <div class="lg:col-span-6 relative flex items-center">
+              <span class="material-symbols-outlined text-primary text-[22px] absolute right-3 pointer-events-none">barcode</span>
+              <input type="text" id="serialManualInput" autofocus data-global-scan="1" dir="ltr" placeholder="أدخل السيريال يدوياً أو امسحه بالاسكانر واضغط Enter..." class="w-full rounded border-2 border-primary bg-surface pr-10 pl-3 py-2.5 font-mono text-mono-lg text-primary text-right">
+            </div>
+
+            <div class="lg:col-span-2">
+              <select id="serialCodeType" class="w-full rounded border border-outline-variant bg-surface px-3 py-2.5 font-label text-label-md">
+                <option value="IMEI">IMEI</option>
+                <option value="Serial">Serial Number</option>
+                <option value="Barcode">Barcode</option>
+              </select>
+            </div>
+
+            <div class="lg:col-span-2">
+              <button type="button" id="addSerialBtn" class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded bg-primary text-on-primary font-label text-label-md">
+                <span class="material-symbols-outlined text-[18px]">add</span>
+                <span>إضافة للقائمة</span>
+              </button>
+            </div>
+
+            <div class="lg:col-span-2">
+              <button type="button" id="serialCameraOcrBtn" class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded bg-surface-variant hover:bg-primary-container text-primary font-label text-label-md">
+                <span class="material-symbols-outlined text-[18px]">photo_camera</span>
+                <span>مسح السيريال بالكاميرا</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Quick pick from existing iPhones -->
+          <div class="flex items-center gap-2 flex-wrap pt-2 border-t border-outline-variant">
+            <span class="font-label text-label-sm text-on-surface-variant">اختيار سريع من أجهزة المخزن:</span>
+            <select id="quickPickIphoneSelect" class="rounded border border-outline-variant bg-surface px-3 py-1.5 font-body text-body-md max-w-sm">
+              <option value="">— اختر جهازاً لإضافة الـ IMEI أو السيريال —</option>
+            </select>
+            <button type="button" id="quickAddImeiBtn" class="px-3 py-1.5 rounded bg-surface-variant hover:bg-primary-container text-primary font-label text-label-sm">إضافة IMEI</button>
+            <button type="button" id="quickAddSnBtn" class="px-3 py-1.5 rounded bg-surface-variant hover:bg-primary-container text-primary font-label text-label-sm">إضافة Serial</button>
+          </div>
+        </section>
+
+        <!-- Queue & Live Sticker Preview -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+          <!-- Queue List (8 cols) -->
+          <section class="lg:col-span-8 bg-surface-card border border-outline-variant rounded-xl overflow-hidden">
+            <header class="px-gutter-lg py-4 border-b border-outline-variant flex items-center justify-between">
+              <h3 class="font-title text-title-md text-primary">قائمة الطباعة الجماعية (<span id="queueItemsCount">0</span>)</h3>
+              <button type="button" id="clearQueueBtn" class="text-label-sm font-label text-error hover:underline">مسح القائمة بالكامل</button>
+            </header>
+            <div id="serialQueueGrid" class="p-gutter-md grid grid-cols-1 md:grid-cols-2 gap-gutter-sm"></div>
+          </section>
+
+          <!-- Live Label Preview Card (4 cols) -->
+          <aside class="lg:col-span-4 bg-surface-card border border-outline-variant rounded-xl p-gutter-lg flex flex-col gap-gutter-md sticky top-24">
+            <div class="flex items-center justify-between">
+              <h3 class="font-title text-title-md text-primary">معاينة الملصق الحراري</h3>
+              <span class="font-label text-label-sm bg-success-container text-on-success-container px-2.5 py-0.5 rounded-full">بدون أسعار</span>
+            </div>
+            <p class="font-body text-body-md text-on-surface-variant">يظهر على الملصق اسم المحل والباركود ورقم السيريال فقط:</p>
+
+            <div id="liveStickerPreview" class="bg-surface p-6 rounded-lg border border-outline-variant flex items-center justify-center"></div>
+
+            <button type="button" id="previewPrintBtn" class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded bg-accent hover:bg-accent-hover text-on-accent font-label text-label-lg">
+              <span class="material-symbols-outlined text-[20px]">print</span>
+              <span>طباعة السيريال فقط</span>
+            </button>
+          </aside>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div id="printArea"></div>
+  <script type="module" src="js/pages/serial-printer.js"></script>
+</body>
+</html>

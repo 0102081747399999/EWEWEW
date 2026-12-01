@@ -1,0 +1,177 @@
+/**
+ * نظام مصطفى الشربنوبي للموبايلات والإكسسوارات
+ * Shared Stylesheet & Print Layouts (80mm Thermal, 50x25mm Barcode Label, A4 Report)
+ */
+
+:root {
+  --color-primary: #111C44;
+  --color-sidebar: #0B132B;
+  --color-accent: #D4AF37;
+  --color-accent-hover: #C59B27;
+  --color-surface: #F4F7FE;
+  --color-card: #FFFFFF;
+  --color-border: #DFE2E9;
+  --color-success: #10B981;
+  --color-warning: #F59E0B;
+  --color-error: #EF4444;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  font-family: "Cairo", system-ui, -apple-system, sans-serif;
+  background-color: var(--color-surface);
+  color: #181C21;
+  margin: 0;
+  padding: 0;
+}
+
+.material-symbols-outlined,
+.material-symbols-rounded,
+.material-symbols-sharp,
+.material-icons {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+  user-select: none;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-mono-code {
+  font-family: "Red Hat Mono", monospace;
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #EEF1F8;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #B8C0D4;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #8D9197;
+}
+
+/* Sidebar Collapsed State */
+aside.sidebar-collapsed {
+  width: 84px !important;
+}
+
+aside.sidebar-collapsed .sidebar-label,
+aside.sidebar-collapsed .sidebar-badge,
+aside.sidebar-collapsed .sidebar-brand-text,
+aside.sidebar-collapsed .sidebar-user-info {
+  display: none !important;
+}
+
+aside.sidebar-collapsed nav a {
+  justify-content: center;
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+}
+
+aside.sidebar-collapsed .sidebar-brand {
+  justify-content: center;
+}
+
+/* Toast Notification Animation */
+@keyframes toastSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.toast-enter {
+  animation: toastSlideIn 200ms cubic-bezier(0.2, 0, 0, 1) forwards;
+}
+
+/* Modal / Drawer Animation */
+@keyframes modalPop {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.modal-animate {
+  animation: modalPop 180ms cubic-bezier(0.2, 0, 0, 1) forwards;
+}
+
+/* Camera Viewfinder Laser */
+@keyframes scanLaser {
+  0% {
+    top: 12%;
+  }
+  50% {
+    top: 84%;
+  }
+  100% {
+    top: 12%;
+  }
+}
+
+.scan-laser {
+  animation: scanLaser 2.4s ease-in-out infinite;
+}
+
+/* Print Container Hidden on Screen */
+#printArea {
+  display: none;
+}
+
+@media print {
+  body > *:not(#printArea) {
+    display: none !important;
+  }
+
+  #printArea {
+    display: block !important;
+    width: 100%;
+    background: #FFFFFF;
+    color: #000000;
+  }
+
+  @page {
+    margin: 6mm;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast-enter,
+  .modal-animate,
+  .scan-laser {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>قارئ الباركود والكاميرا OCR — مصطفى الشربنوبي</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="js/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Red+Hat+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="bg-surface text-on-surface font-body">
+  <div id="fileNotice" class="hidden bg-warning-container text-on-warning-container border-b border-warning px-6 py-3 text-center font-label text-label-md">
+    تنبيه: تم فتح الملف مباشرة عبر بروتوكول file://. لتفعيل وحدات JavaScript وربط Firebase، يرجى تشغيل ملف <strong>start-server.bat</strong> أو فتح المشروع عبر Live Server.
+  </div>
+  <script>if (location.protocol === 'file:') document.getElementById('fileNotice').classList.remove('hidden');</script>
+
+  <div class="min-h-screen flex bg-surface overflow-x-hidden">
+    <aside id="appSidebar"></aside>
+
+    <div class="flex-1 flex flex-col min-w-0">
+      <header id="appHeader"></header>
+
+      <main class="flex-1 p-gutter-lg flex flex-col gap-gutter-lg min-w-0">
+        <div>
+          <h2 class="font-headline text-headline-lg text-primary">قارئ الباركود وكاميرا قراءة السيريال (OCR)</h2>
+          <p class="font-body text-body-md text-on-surface-variant">امسح أي IMEI أو Serial Number أو باركود بمسدس الليزر أو الكاميرا للتحقق الفوري من المخزن</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+          <!-- USB / Bluetooth Barcode Gun Listener (5 cols) -->
+          <section class="lg:col-span-5 bg-surface-card border border-outline-variant rounded-xl p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex items-center gap-3">
+              <span class="w-11 h-11 rounded-md bg-primary text-accent flex items-center justify-center">
+                <span class="material-symbols-outlined text-[24px]">barcode_scanner</span>
+              </span>
+              <div>
+                <h3 class="font-title text-title-lg text-primary">مستقبل قارئ الباركود (USB / Bluetooth)</h3>
+                <p class="font-label text-label-sm text-on-surface-variant">جاهز لاستقبال القراءة التلقائية فور المسح</p>
+              </div>
+            </div>
+
+            <div class="bg-surface border-2 border-primary rounded-lg p-3 flex items-center gap-2">
+              <span class="material-symbols-outlined text-primary">qr_code_2</span>
+              <input type="text" id="gunListenerInput" autofocus data-global-scan="1" dir="ltr" placeholder="وجّه قارئ الباركود هنا أو اكتب الكود واضغط Enter..." class="flex-1 border-0 bg-transparent font-mono text-mono-lg text-primary text-right focus:ring-0">
+              <button type="button" id="gunLookupBtn" class="px-4 py-2 rounded bg-accent hover:bg-accent-hover text-on-accent font-label text-label-md">فحص</button>
+            </div>
+
+            <!-- Lookup Result Box -->
+            <div id="gunResultBox" class="bg-surface border border-outline-variant rounded-lg p-4 text-center text-on-surface-variant">
+              <p class="font-body text-body-md">عند مسح الكود: إذا كان مسجلاً في Firebase ستظهر بطاقة الجهاز فوراً، وإذا كان جديداً سيفتح نموذج إضافة آيفون معبأ بالكود تلقائياً.</p>
+            </div>
+
+            <!-- Quick Sample Scans -->
+            <div class="border-t border-outline-variant pt-3 flex flex-col gap-2">
+              <span class="font-label text-label-sm text-on-surface-variant">تجربة سريعة:</span>
+              <div class="flex items-center gap-2 flex-wrap">
+                <button type="button" data-test-scan="354892104829104" class="px-2.5 py-1 rounded bg-surface-variant hover:bg-primary-container font-mono text-mono-md text-primary">354892104829104 (موجود)</button>
+                <button type="button" data-test-scan="622104928172" class="px-2.5 py-1 rounded bg-surface-variant hover:bg-primary-container font-mono text-mono-md text-primary">622104928172 (إكسسوار)</button>
+                <button type="button" data-test-scan="359988776655443" class="px-2.5 py-1 rounded bg-warning-container hover:opacity-80 font-mono text-mono-md text-on-warning-container">359988776655443 (غير مسجل)</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Live Camera OCR Scanner (7 cols) -->
+          <section class="lg:col-span-7 bg-surface-card border border-outline-variant rounded-xl p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-3">
+                <span class="w-11 h-11 rounded-md bg-accent text-on-accent flex items-center justify-center">
+                  <span class="material-symbols-outlined text-[24px]">photo_camera</span>
+                </span>
+                <div>
+                  <h3 class="font-title text-title-lg text-primary">كاميرا قراءة السيريال والـ IMEI (WebRTC OCR)</h3>
+                  <p class="font-label text-label-sm text-on-surface-variant">موجهة لملصق علبة الآيفون أو شاشة حول الهاتف</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" id="pageStartCamBtn" class="px-3 py-1.5 rounded bg-primary text-on-primary font-label text-label-sm">تشغيل الكاميرا</button>
+                <button type="button" id="pageStopCamBtn" class="px-3 py-1.5 rounded border border-outline-variant text-on-surface font-label text-label-sm">إيقاف</button>
+              </div>
+            </div>
+
+            <!-- Scan Mode Pills -->
+            <div class="flex items-center gap-2 flex-wrap">
+              <button type="button" data-page-ocr-mode="imei" class="page-ocr-mode px-3.5 py-1.5 rounded-full bg-primary text-on-primary font-label text-label-md">قراءة IMEI</button>
+              <button type="button" data-page-ocr-mode="serial" class="page-ocr-mode px-3.5 py-1.5 rounded-full bg-surface-variant text-on-surface-variant font-label text-label-md">قراءة Serial Number</button>
+              <button type="button" data-page-ocr-mode="barcode" class="page-ocr-mode px-3.5 py-1.5 rounded-full bg-surface-variant text-on-surface-variant font-label text-label-md">قراءة Barcode</button>
+            </div>
+
+            <!-- Live Viewfinder -->
+            <div class="relative rounded-lg overflow-hidden bg-sidebar aspect-video flex items-center justify-center border border-primary">
+              <video id="pageOcrVideo" autoplay playsinline muted class="w-full h-full object-cover"></video>
+              <canvas id="pageOcrCanvas" class="hidden"></canvas>
+              <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
+                <div class="relative w-4/5 h-28 border-2 border-accent rounded-md shadow-[0_0_0_9999px_rgba(11,19,43,0.45)]">
+                  <div class="scan-laser absolute left-2 right-2 h-0.5 bg-accent"></div>
+                  <span class="absolute -top-6 right-0 bg-accent text-on-accent text-label-sm font-label px-2 py-0.5 rounded-sm">إطار قراءة السيريال والباركود</span>
+                </div>
+              </div>
+              <div id="pageCamPlaceholder" class="absolute inset-0 bg-sidebar/90 text-on-sidebar flex flex-col items-center justify-center gap-3 p-6 text-center">
+                <span class="material-symbols-outlined text-accent text-[42px]">photo_camera</span>
+                <p class="font-body text-body-md max-w-md">اضغط "تشغيل الكاميرا" لفتح بث الكاميرا المباشر، أو قم برفع صورة لملصق الآيفون لقراءتها بالذكاء البصري OCR.</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 flex-wrap">
+              <button type="button" id="pageCaptureOcrBtn" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-accent hover:bg-accent-hover text-on-accent font-label text-label-lg">
+                <span class="material-symbols-outlined text-[20px]">document_scanner</span>
+                <span id="pageCaptureOcrLabel">التقاط وقراءة النص (OCR)</span>
+              </button>
+              <label class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded border border-outline-variant bg-surface hover:bg-surface-variant text-primary font-label text-label-md cursor-pointer">
+                <span class="material-symbols-outlined text-[18px]">upload_file</span>
+                <span>رفع صورة</span>
+                <input type="file" id="pageOcrFile" accept="image/*" class="hidden">
+              </label>
+            </div>
+
+            <!-- Verification Step -->
+            <div class="bg-surface border border-outline-variant rounded-lg p-4 flex flex-col gap-3">
+              <div class="flex items-center justify-between">
+                <h4 class="font-title text-title-md text-primary">مراجعة البيانات قبل الحفظ</h4>
+                <span id="pageOcrConfidence" class="font-label text-label-sm bg-surface-variant text-on-surface-variant px-2.5 py-0.5 rounded-full">في انتظار القراءة</span>
+              </div>
+              <input type="text" id="pageOcrVerifiedInput" dir="ltr" placeholder="النص المستخرج (قابل للتعديل)..." class="w-full rounded border border-outline-variant bg-surface-card px-3 py-2 font-mono text-mono-lg text-primary text-right">
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <button type="button" id="ocrActLookup" class="px-3 py-2 rounded bg-primary text-on-primary font-label text-label-sm">بحث في المخزن</button>
+                <button type="button" id="ocrActAddIphone" class="px-3 py-2 rounded bg-accent text-on-accent font-label text-label-sm">إضافة آيفون جديد</button>
+                <button type="button" id="ocrActPrintSerial" class="px-3 py-2 rounded border border-outline-variant bg-surface-card hover:bg-surface-variant text-primary font-label text-label-sm">طباعة السيريال</button>
+                <button type="button" id="ocrActSendPos" class="px-3 py-2 rounded border border-outline-variant bg-surface-card hover:bg-surface-variant text-primary font-label text-label-sm">إرسال للكاشير</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div id="printArea"></div>
+  <script type="module" src="js/pages/scanner.js"></script>
+</body>
+</html>

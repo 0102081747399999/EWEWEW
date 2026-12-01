@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مخزن الإكسسوارات — مصطفى الشربنوبي</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="js/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Red+Hat+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="bg-surface text-on-surface font-body">
+  <div id="fileNotice" class="hidden bg-warning-container text-on-warning-container border-b border-warning px-6 py-3 text-center font-label text-label-md">
+    تنبيه: تم فتح الملف مباشرة عبر بروتوكول file://. لتفعيل وحدات JavaScript وربط Firebase، يرجى تشغيل ملف <strong>start-server.bat</strong> أو فتح المشروع عبر Live Server.
+  </div>
+  <script>if (location.protocol === 'file:') document.getElementById('fileNotice').classList.remove('hidden');</script>
+
+  <div class="min-h-screen flex bg-surface overflow-x-hidden">
+    <aside id="appSidebar"></aside>
+
+    <div class="flex-1 flex flex-col min-w-0">
+      <header id="appHeader"></header>
+
+      <main class="flex-1 p-gutter-lg flex flex-col gap-gutter-md min-w-0">
+        <!-- Title Row -->
+        <div class="flex items-center justify-between gap-gutter-md flex-wrap">
+          <div>
+            <h2 class="font-headline text-headline-lg text-primary">مخزن الإكسسوارات</h2>
+            <p class="font-body text-body-md text-on-surface-variant">إدارة الشواحن، الكابلات، السماعات، الجرابات، والاسكرينات مع تنبيهات انخفاض المخزون</p>
+          </div>
+
+          <button id="openAddAccBtn" type="button" class="inline-flex items-center gap-gutter-sm px-gutter-lg py-3 rounded bg-accent hover:bg-accent-hover text-on-accent font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]">add_circle</span>
+            <span>إضافة منتج إكسسوار</span>
+          </button>
+        </div>
+
+        <!-- Category Filter Pills & Search -->
+        <section class="bg-surface-card border border-outline-variant rounded-lg p-gutter-md flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-md flex-wrap">
+            <div id="accCategoryPills" class="flex items-center gap-2 flex-wrap"></div>
+            <div class="relative w-full md:w-80">
+              <span class="material-symbols-outlined text-outline text-[20px] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+              <input type="search" id="accSearchInput" placeholder="ابحث بالباركود أو اسم المنتج..." class="w-full rounded border border-outline-variant bg-surface pr-10 pl-3 py-2 font-body text-body-md">
+            </div>
+          </div>
+        </section>
+
+        <!-- Accessories Table -->
+        <section class="bg-surface-card border border-outline-variant rounded-lg overflow-hidden w-full">
+          <div class="px-gutter-md py-3 border-b border-outline-variant flex items-center justify-between">
+            <span id="accCountLabel" class="font-label text-label-md text-primary">0 صنف</span>
+            <span id="accTotalValueLabel" class="font-label text-label-sm text-on-surface-variant tabular-nums"></span>
+          </div>
+          <div class="overflow-x-auto w-full">
+            <table class="w-full text-right border-collapse">
+              <thead class="bg-surface-variant border-b border-outline-variant">
+                <tr>
+                  <th scope="col" class="px-3 py-3 font-label text-label-sm text-on-surface-variant">الباركود</th>
+                  <th scope="col" class="px-3 py-3 font-label text-label-sm text-on-surface-variant">اسم المنتج</th>
+                  <th scope="col" class="px-3 py-3 font-label text-label-sm text-on-surface-variant">القسم</th>
+                  <th scope="col" class="px-3 py-3 font-label text-label-sm text-on-surface-variant">الكمية المتاحة</th>
+                  <th scope="col" class="px-3 py-3 font-label text-label-sm text-on-surface-variant">حد التنبيه</th>
+                  <th scope="col" class="px-3 py-3 font-label text-label-sm text-on-surface-variant">سعر الشراء</th>
+                  <th scope="col" class="px-3 py-3 font-label text-label-sm text-on-surface-variant">سعر البيع</th>
+                  <th scope="col" class="px-3 py-3 font-label text-label-sm text-on-surface-variant">صافي الربح للقطعة</th>
+                  <th scope="col" class="px-3 py-3 font-label text-label-sm text-on-surface-variant">إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="accTableBody" class="divide-y divide-outline-variant"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Add / Edit Accessory Modal -->
+  <div id="accModal" class="hidden fixed inset-0 z-50 bg-sidebar/70 flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <form id="accForm" class="modal-animate bg-surface-card border border-outline-variant rounded-xl w-full max-w-xl overflow-hidden flex flex-col">
+      <header class="bg-primary text-on-primary px-6 py-4 flex items-center justify-between">
+        <h3 id="accModalTitle" class="font-headline text-headline-md">إضافة منتج إكسسوار جديد</h3>
+        <button type="button" id="closeAccModal" class="w-8 h-8 rounded bg-sidebar text-on-sidebar flex items-center justify-center">
+          <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      </header>
+
+      <input type="hidden" id="accEditId">
+
+      <div class="p-6 flex flex-col gap-4">
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm text-on-surface-variant">اسم المنتج</span>
+          <input type="text" id="accName" required placeholder="مثال: شاحن آبل أصلي 20W USB-C" class="rounded border border-outline-variant bg-surface px-3 py-2 font-body text-body-md">
+        </label>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-sm text-on-surface-variant">الباركود</span>
+            <div class="flex items-center gap-1.5">
+              <input type="text" id="accBarcode" dir="ltr" required placeholder="622104928172" class="flex-1 rounded border border-outline-variant bg-surface px-3 py-2 font-mono text-mono-md text-right">
+              <button type="button" id="genBarcodeBtn" title="توليد باركود تلقائي" class="px-2.5 py-2 rounded bg-surface-variant hover:bg-primary-container text-primary font-label text-label-sm">توليد</button>
+            </div>
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-sm text-on-surface-variant">القسم</span>
+            <select id="accCategory" class="rounded border border-outline-variant bg-surface px-3 py-2 font-body text-body-md">
+              <option>شواحن</option>
+              <option>كابلات</option>
+              <option>سماعات</option>
+              <option>جرابات</option>
+              <option>اسكرينات حماية</option>
+              <option>باور بانك</option>
+              <option>قطع غيار</option>
+              <option>أخرى</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-sm text-on-surface-variant">الكمية</span>
+            <input type="number" id="accQty" min="0" value="10" required class="rounded border border-outline-variant bg-surface px-3 py-2 font-mono text-mono-md tabular-nums">
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-sm text-on-surface-variant">حد التنبيه</span>
+            <input type="number" id="accMinAlert" min="0" value="5" required class="rounded border border-outline-variant bg-surface px-3 py-2 font-mono text-mono-md tabular-nums">
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-sm text-on-surface-variant">سعر الشراء</span>
+            <input type="number" id="accBuyPrice" min="0" value="200" required class="rounded border border-outline-variant bg-surface px-3 py-2 font-mono text-mono-md tabular-nums">
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-sm text-on-surface-variant">سعر البيع</span>
+            <input type="number" id="accSellPrice" min="0" value="350" required class="rounded border border-outline-variant bg-surface px-3 py-2 font-mono text-mono-md tabular-nums">
+          </label>
+        </div>
+
+        <div class="bg-surface-variant rounded-md px-4 py-2.5 flex items-center justify-between">
+          <span class="font-label text-label-md text-on-surface-variant">صافي الربح للقطعة الواحدة:</span>
+          <span id="accProfitPreview" class="font-label text-label-lg text-success tabular-nums">150 ج.م</span>
+        </div>
+      </div>
+
+      <footer class="bg-surface px-6 py-4 border-t border-outline-variant flex items-center justify-end gap-2">
+        <button type="button" id="cancelAccBtn" class="px-4 py-2 rounded border border-outline-variant text-on-surface font-label text-label-md">إلغاء</button>
+        <button type="submit" class="px-5 py-2 rounded bg-accent hover:bg-accent-hover text-on-accent font-label text-label-lg">حفظ المنتج</button>
+      </footer>
+    </form>
+  </div>
+
+  <div id="printArea"></div>
+  <script type="module" src="js/pages/accessories.js"></script>
+</body>
+</html>

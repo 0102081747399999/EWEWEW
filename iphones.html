@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>بيع وشراء الآيفون — مصطفى الشربنوبي</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="js/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Red+Hat+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="bg-surface text-on-surface font-body">
+  <div id="fileNotice" class="hidden bg-warning-container text-on-warning-container border-b border-warning px-6 py-3 text-center font-label text-label-md">
+    تنبيه: تم فتح الملف مباشرة عبر بروتوكول file://. لتفعيل وحدات JavaScript وربط Firebase، يرجى تشغيل ملف <strong>start-server.bat</strong> أو فتح المشروع عبر Live Server.
+  </div>
+  <script>if (location.protocol === 'file:') document.getElementById('fileNotice').classList.remove('hidden');</script>
+
+  <div class="min-h-screen flex bg-surface overflow-x-hidden">
+    <aside id="appSidebar"></aside>
+
+    <div class="flex-1 flex flex-col min-w-0">
+      <header id="appHeader"></header>
+
+      <main class="flex-1 p-gutter-lg flex flex-col gap-gutter-md min-w-0">
+        <!-- Page Title & Primary CTA -->
+        <div class="flex items-center justify-between gap-gutter-md flex-wrap">
+          <div>
+            <h2 class="font-headline text-headline-lg text-primary">قسم بيع وشراء الآيفون (تتبع السيريال والـ IMEI)</h2>
+            <p class="font-body text-body-md text-on-surface-variant">سجل فريد لكل جهاز برقم IMEI وسيريال غير قابل للتكرار متزامن مع Firebase</p>
+          </div>
+
+          <button id="openAddIphoneBtn" type="button" class="inline-flex items-center gap-gutter-sm px-gutter-lg py-3 rounded bg-accent hover:bg-accent-hover text-on-accent font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add_circle</span>
+            <span>إضافة / شراء جهاز جديد</span>
+          </button>
+        </div>
+
+        <!-- Top Action Bar: Search & Filters -->
+        <section aria-label="تصفية وبحث الأجهزة" class="bg-surface-card border border-outline-variant rounded-lg p-gutter-md grid grid-cols-1 md:grid-cols-12 gap-gutter-sm items-center">
+          <div class="md:col-span-4 relative flex items-center">
+            <span class="material-symbols-outlined text-outline text-[20px] absolute right-3 pointer-events-none" aria-hidden="true">qr_code_scanner</span>
+            <input type="search" id="ipSearchInput" placeholder="ابحث برقم IMEI أو Serial أو الموديل..." class="w-full rounded border border-outline-variant bg-surface pr-10 pl-gutter-md py-2 font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-1 focus:ring-primary">
+          </div>
+          <div class="md:col-span-2">
+            <select id="ipStatusFilter" aria-label="حالة المخزون" class="w-full rounded border border-outline-variant bg-surface px-gutter-sm py-2 font-body text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+              <option value="in_stock">متاح بالمخزن</option>
+              <option value="all">كل الأجهزة</option>
+              <option value="sold">المباعة فقط</option>
+            </select>
+          </div>
+          <div class="md:col-span-2">
+            <select id="ipConditionFilter" aria-label="الحالة" class="w-full rounded border border-outline-variant bg-surface px-gutter-sm py-2 font-body text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+              <option value="">كل الحالات</option>
+              <option value="جديد">جديد</option>
+              <option value="مستعمل">مستعمل</option>
+              <option value="به عيوب">به عيوب</option>
+            </select>
+          </div>
+          <div class="md:col-span-2">
+            <select id="ipModelFilter" aria-label="الموديل" class="w-full rounded border border-outline-variant bg-surface px-gutter-sm py-2 font-body text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+              <option value="">كل الموديلات</option>
+              <option value="iPhone 16">سلسلة iPhone 16</option>
+              <option value="iPhone 15">سلسلة iPhone 15</option>
+              <option value="iPhone 14">سلسلة iPhone 14</option>
+              <option value="iPhone 13">سلسلة iPhone 13</option>
+              <option value="iPhone 12">سلسلة iPhone 12</option>
+              <option value="iPhone 11">سلسلة iPhone 11</option>
+            </select>
+          </div>
+          <div class="md:col-span-2">
+            <select id="ipBatteryFilter" aria-label="نسبة البطارية" class="w-full rounded border border-outline-variant bg-surface px-gutter-sm py-2 font-body text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+              <option value="">البطارية: الكل</option>
+              <option value="95">95% فأكثر</option>
+              <option value="85">85% – 94%</option>
+              <option value="low">أقل من 85%</option>
+            </select>
+          </div>
+        </section>
+
+        <!-- Serialized Inventory Table -->
+        <section class="bg-surface-card border border-outline-variant rounded-lg overflow-hidden w-full">
+          <div class="px-gutter-md py-3 border-b border-outline-variant flex items-center justify-between">
+            <span id="iphonesCountLabel" class="font-label text-label-md text-primary">0 جهاز</span>
+            <span class="font-label text-label-sm text-on-surface-variant">انقر على أيقونة التفاصيل لعرض السجل الكامل للجهاز</span>
+          </div>
+          <div class="overflow-x-auto w-full">
+            <table class="w-full text-right border-collapse">
+              <thead class="bg-surface-variant border-b border-outline-variant">
+                <tr>
+                  <th scope="col" class="px-3 py-3 font-label text-label-sm text-on-surface-variant">الموديل والسعة واللون</th>
+                  <th scope="col" class="px-3 py-3 font-label text-label-sm text-on-surface-variant">IMEI &amp; Serial</th>
+                  <th scope="col" class="px-3 py-3 font-label text-label-sm text-on-surface-variant">البطارية</th>
+                  <th scope="col" class="px-3 py-3 font-label text-label-sm text-on-surface-variant">الحالة</th>
+                  <th scope="col" class="px-3 py-3 font-label text-label-sm text-on-surface-variant">سعر الشراء</th>
+                  <th scope="col" class="px-3 py-3 font-label text-label-sm text-on-surface-variant">سعر البيع</th>
+                  <th scope="col" class="px-3 py-3 font-label text-label-sm text-on-surface-variant">المورد وتاريخ الدخول</th>
+                  <th scope="col" class="px-3 py-3 font-label text-label-sm text-on-surface-variant">إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="iphonesTableBody" class="divide-y divide-outline-variant"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Add / Buy / Edit iPhone Modal Form (Split 2 Columns) -->
+  <div id="iphoneModal" class="hidden fixed inset-0 z-50 bg-sidebar/70 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="iphoneModalTitle">
+    <form id="iphoneForm" class="modal-animate bg-surface-card border border-outline-variant rounded-xl w-full max-w-4xl overflow-hidden flex flex-col max-h-[92vh]">
+      <header class="bg-primary text-on-primary px-gutter-lg py-gutter-md flex items-center justify-between">
+        <h3 id="iphoneModalTitle" class="font-headline text-headline-md">إضافة / شراء جهاز آيفون جديد</h3>
+        <button type="button" id="closeIphoneModal" aria-label="إغلاق" class="w-9 h-9 rounded bg-sidebar text-on-sidebar flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </header>
+
+      <input type="hidden" id="ipEditId">
+
+      <div class="p-gutter-lg overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
+        <!-- Column 1: Device Specs & Identifiers -->
+        <div class="flex flex-col gap-gutter-md">
+          <h4 class="font-title text-title-md text-primary border-b border-outline-variant pb-1">مواصفات الجهاز والمعرّفات الفريدة</h4>
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm text-on-surface-variant">الموديل</span>
+              <select id="ipModel" required class="rounded border border-outline-variant bg-surface px-gutter-sm py-2 font-body text-body-md">
+                <option>iPhone 16 Pro Max</option>
+                <option>iPhone 16 Pro</option>
+                <option>iPhone 16 Plus</option>
+                <option>iPhone 16</option>
+                <option selected>iPhone 15 Pro Max</option>
+                <option>iPhone 15 Pro</option>
+                <option>iPhone 15</option>
+                <option>iPhone 14 Pro Max</option>
+                <option>iPhone 14 Pro</option>
+                <option>iPhone 14</option>
+                <option>iPhone 13 Pro Max</option>
+                <option>iPhone 13 Pro</option>
+                <option>iPhone 13</option>
+                <option>iPhone 12 Pro Max</option>
+                <option>iPhone 12 Pro</option>
+                <option>iPhone 12</option>
+                <option>iPhone 11 Pro Max</option>
+                <option>iPhone 11</option>
+              </select>
+            </label>
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm text-on-surface-variant">السعة التخزينية</span>
+              <select id="ipStorage" required class="rounded border border-outline-variant bg-surface px-gutter-sm py-2 font-body text-body-md">
+                <option>64GB</option>
+                <option>128GB</option>
+                <option selected>256GB</option>
+                <option>512GB</option>
+                <option>1TB</option>
+              </select>
+            </label>
+          </div>
+
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-sm text-on-surface-variant">اللون</span>
+            <input type="text" id="ipColor" value="Natural Titanium" placeholder="مثال: Natural Titanium / Black / Desert Titanium" required class="rounded border border-outline-variant bg-surface px-gutter-sm py-2 font-body text-body-md">
+          </label>
+
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-sm text-on-surface-variant">رقم IMEI (15 رقم — غير قابل للتكرار)</span>
+            <div class="flex items-center gap-gutter-xs">
+              <input type="text" id="ipImei" dir="ltr" maxlength="15" required placeholder="354892104829104" class="flex-1 rounded border border-outline-variant bg-surface px-gutter-sm py-2 font-mono text-mono-md text-right">
+              <button type="button" id="ocrImeiBtn" title="قراءة بالكاميرا OCR" class="px-gutter-sm py-2 rounded bg-surface-variant hover:bg-primary-container text-primary"><span class="material-symbols-outlined text-[18px]">photo_camera</span></button>
+              <button type="button" id="focusImeiBtn" title="مسح بالباركود" class="px-gutter-sm py-2 rounded bg-surface-variant hover:bg-primary-container text-primary"><span class="material-symbols-outlined text-[18px]">barcode_scanner</span></button>
+            </div>
+            <span id="imeiValidationHint" class="font-label text-label-sm hidden"></span>
+          </label>
+
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-sm text-on-surface-variant">Serial Number</span>
+            <div class="flex items-center gap-gutter-xs">
+              <input type="text" id="ipSerial" dir="ltr" required placeholder="F2LZN892Q19A" class="flex-1 rounded border border-outline-variant bg-surface px-gutter-sm py-2 font-mono text-mono-md text-right uppercase">
+              <button type="button" id="ocrSerialBtn" title="قراءة السيريال بالكاميرا OCR" class="px-gutter-sm py-2 rounded bg-surface-variant hover:bg-primary-container text-primary"><span class="material-symbols-outlined text-[18px]">photo_camera</span></button>
+            </div>
+          </label>
+        </div>
+
+        <!-- Column 2: Condition & Financials -->
+        <div class="flex flex-col gap-gutter-md">
+          <h4 class="font-title text-title-md text-primary border-b border-outline-variant pb-1">الفحص والتسعير والمصدر</h4>
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm text-on-surface-variant">صحة البطارية (%)</span>
+              <input type="number" id="ipBattery" min="40" max="100" value="98" required class="rounded border border-outline-variant bg-surface px-gutter-sm py-2 font-mono text-mono-md tabular-nums">
+            </label>
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm text-on-surface-variant">حالة الجهاز</span>
+              <select id="ipCondition" class="rounded border border-outline-variant bg-surface px-gutter-sm py-2 font-body text-body-md">
+                <option>مستعمل ممتاز</option>
+                <option>جديد متبرشم</option>
+                <option>مستعمل جيد</option>
+                <option>به عيوب</option>
+              </select>
+            </label>
+          </div>
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-sm text-on-surface-variant">وصف العيوب إن وجدت</span>
+            <input type="text" id="ipDefects" placeholder="لا توجد عيوب..." class="rounded border border-outline-variant bg-surface px-gutter-sm py-2 font-body text-body-md">
+          </label>
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm text-on-surface-variant">سعر الشراء (ج.م)</span>
+              <input type="number" id="ipBuyPrice" min="0" value="50000" required class="rounded border border-outline-variant bg-surface px-gutter-sm py-2 font-mono text-mono-md tabular-nums">
+            </label>
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm text-on-surface-variant">سعر البيع (ج.م)</span>
+              <input type="number" id="ipSellPrice" min="0" value="55000" required class="rounded border border-outline-variant bg-surface px-gutter-sm py-2 font-mono text-mono-md tabular-nums">
+            </label>
+          </div>
+          <div class="bg-surface-variant rounded-md px-3 py-2 flex items-center justify-between">
+            <span class="font-label text-label-sm text-on-surface-variant">صافي الربح المتوقع:</span>
+            <span id="ipExpectedProfit" class="font-label text-label-lg text-success tabular-nums">5,000 ج.م</span>
+          </div>
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm text-on-surface-variant">اسم المورد / البائع</span>
+              <input type="text" id="ipSupplier" list="suppliersDatalist" placeholder="شركة النخبة / عميل..." required class="rounded border border-outline-variant bg-surface px-gutter-sm py-2 font-body text-body-md">
+              <datalist id="suppliersDatalist"></datalist>
+            </label>
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm text-on-surface-variant">تاريخ دخول المخزن</span>
+              <input type="date" id="ipEntryDate" required class="rounded border border-outline-variant bg-surface px-gutter-sm py-2 font-mono text-mono-md">
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <footer class="bg-surface px-gutter-lg py-gutter-md border-t border-outline-variant flex items-center justify-end gap-gutter-sm flex-wrap">
+        <button type="button" id="cancelIphoneBtn" class="px-gutter-md py-2.5 rounded border border-outline-variant text-on-surface font-label text-label-md">إلغاء</button>
+        <button type="submit" id="saveIphoneBtn" class="px-gutter-lg py-2.5 rounded bg-primary hover:opacity-90 text-on-primary font-label text-label-lg">حفظ الجهاز</button>
+        <button type="button" id="saveAndPrintIphoneBtn" class="px-gutter-lg py-2.5 rounded bg-accent hover:bg-accent-hover text-on-accent font-label text-label-lg">حفظ وطباعة ملصق الباركود</button>
+      </footer>
+    </form>
+  </div>
+
+  <div id="printArea"></div>
+  <script type="module" src="js/pages/iphones.js"></script>
+</body>
+</html>

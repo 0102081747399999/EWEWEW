@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>شاشة الكاشير والمبيعات — مصطفى الشربنوبي</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="js/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Red+Hat+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="bg-surface text-on-surface font-body">
+  <div id="fileNotice" class="hidden bg-warning-container text-on-warning-container border-b border-warning px-6 py-3 text-center font-label text-label-md">
+    تنبيه: تم فتح الملف مباشرة عبر بروتوكول file://. لتفعيل وحدات JavaScript وربط Firebase، يرجى تشغيل ملف <strong>start-server.bat</strong> أو فتح المشروع عبر Live Server.
+  </div>
+  <script>if (location.protocol === 'file:') document.getElementById('fileNotice').classList.remove('hidden');</script>
+
+  <div class="min-h-screen flex bg-surface overflow-x-hidden">
+    <aside id="appSidebar"></aside>
+
+    <div class="flex-1 flex flex-col min-w-0">
+      <header id="appHeader"></header>
+
+      <!-- High-Speed POS Split Layout -->
+      <main class="flex-1 p-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start min-w-0">
+        <!-- Right Panel (65% -> 8 cols): Product Entry & Active Cart -->
+        <section aria-label="إدخال الأصناف وسلة الفاتورة" class="lg:col-span-8 flex flex-col gap-gutter-md min-w-0">
+          <!-- Giant Auto-Focused Scan/Search Bar -->
+          <div class="relative">
+            <div class="bg-surface-card border-2 border-primary rounded-lg p-gutter-md flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-primary text-[26px]" aria-hidden="true">barcode_scanner</span>
+              <input type="text" id="posScanInput" autofocus data-global-scan="1" placeholder="امسح الباركود أو السيريال أو ابحث باسم المنتج..." class="flex-1 border-0 bg-transparent font-body text-title-md text-on-surface placeholder:text-outline focus:ring-0">
+              <button type="button" id="posCameraBtn" class="inline-flex items-center gap-gutter-xs px-gutter-md py-2.5 rounded bg-surface-variant hover:bg-primary-container text-primary font-label text-label-md transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">photo_camera</span>
+                <span>مسح بالكاميرا</span>
+              </button>
+              <button type="button" id="openHeldModalBtn" class="inline-flex items-center gap-gutter-xs px-gutter-md py-2.5 rounded border border-outline-variant bg-surface hover:bg-surface-variant text-primary font-label text-label-md">
+                <span class="material-symbols-outlined text-[20px]">pause_circle</span>
+                <span>المعلقة (<span id="heldCountBadge">0</span>)</span>
+              </button>
+            </div>
+            <!-- Live Search Suggestions -->
+            <div id="posSearchSuggestions" class="hidden absolute right-0 left-0 top-full mt-1 bg-surface-card border border-outline-variant rounded-lg shadow-xl z-30 max-h-72 overflow-y-auto divide-y divide-outline-variant"></div>
+          </div>
+
+          <!-- Quick-Select Tabs & Fast Items -->
+          <div class="bg-surface-card border border-outline-variant rounded-lg p-gutter-md flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between gap-gutter-sm border-b border-outline-variant pb-gutter-sm flex-wrap">
+              <div class="flex items-center gap-gutter-sm">
+                <button type="button" id="tabQuickIphones" class="px-gutter-md py-1.5 rounded-full bg-primary text-on-primary font-label text-label-md">أجهزة آيفون جاهزة للبيع</button>
+                <button type="button" id="tabQuickAcc" class="px-gutter-md py-1.5 rounded-full bg-surface-variant text-on-surface-variant hover:bg-primary-container font-label text-label-md">إكسسوارات سريعة</button>
+              </div>
+              <span class="font-label text-label-sm text-on-surface-variant">اضغط لإضافة الصنف للفاتورة فوراً</span>
+            </div>
+
+            <div id="posQuickGrid" class="grid grid-cols-1 md:grid-cols-3 gap-gutter-sm"></div>
+          </div>
+
+          <!-- Active Invoice Cart Table -->
+          <div class="bg-surface-card border border-outline-variant rounded-lg overflow-hidden">
+            <div class="px-gutter-md py-3 border-b border-outline-variant flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <h2 id="cartInvoiceTitle" class="font-title text-title-md text-primary">سلة الفاتورة الحالية</h2>
+                <span id="cartItemsCountBadge" class="font-label text-label-sm bg-primary-container text-on-primary-container px-gutter-sm py-1 rounded-full tabular-nums">0 أصناف</span>
+              </div>
+              <button type="button" id="clearCartBtn" class="text-label-sm font-label text-error hover:underline">تفريغ السلة</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-right border-collapse">
+                <thead class="bg-surface-variant border-b border-outline-variant">
+                  <tr>
+                    <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-on-surface-variant">الصنف</th>
+                    <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-on-surface-variant">الكمية</th>
+                    <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-on-surface-variant">السعر</th>
+                    <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-on-surface-variant">الإجمالي</th>
+                    <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-on-surface-variant">حذف</th>
+                  </tr>
+                </thead>
+                <tbody id="posCartBody" class="divide-y divide-outline-variant"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Left Panel (35% -> 4 cols): Checkout & Payment -->
+        <aside aria-label="الدفع وإتمام الفاتورة" class="lg:col-span-4 flex flex-col gap-gutter-md min-w-0">
+          <!-- Customer Info Card -->
+          <div class="bg-surface-card border border-outline-variant rounded-lg p-gutter-md flex flex-col gap-gutter-sm relative">
+            <div class="flex items-center justify-between">
+              <h3 class="font-title text-title-md text-primary">بيانات العميل</h3>
+              <button type="button" id="quickCashCustomerBtn" class="text-label-sm font-label text-primary hover:underline">عميل نقدي سريع</button>
+            </div>
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm text-on-surface-variant">اسم العميل</span>
+              <input type="text" id="posCustomerName" list="customersDatalist" placeholder="اكتب اسم العميل أو اختر..." class="w-full h-10 rounded border border-outline-variant bg-surface px-gutter-sm py-2 font-body text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+              <datalist id="customersDatalist"></datalist>
+            </label>
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm text-on-surface-variant">رقم الهاتف</span>
+              <input type="tel" id="posCustomerPhone" dir="ltr" placeholder="010..." class="w-full h-10 rounded border border-outline-variant bg-surface px-gutter-sm py-2 font-mono text-mono-md text-on-surface text-right focus:border-primary focus:ring-1 focus:ring-primary">
+            </label>
+          </div>
+
+          <!-- Financial Summary -->
+          <div class="bg-primary text-on-primary rounded-lg p-gutter-lg flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <span class="font-body text-body-md text-sidebar-muted">الإجمالي الفرعي</span>
+              <span id="posSubtotalEl" class="font-label text-label-lg tabular-nums">0 ج.م</span>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-1.5">
+                <span class="font-body text-body-md text-sidebar-muted">الخصم</span>
+                <select id="posDiscountType" class="rounded border border-sidebar-muted bg-sidebar px-1.5 py-0.5 font-label text-label-sm text-accent">
+                  <option value="fixed">ج.م</option>
+                  <option value="percent">%</option>
+                </select>
+              </div>
+              <input type="number" id="posDiscountInput" min="0" value="0" dir="ltr" class="w-24 rounded border border-sidebar-muted bg-sidebar px-2 py-1 font-mono text-mono-md text-accent text-center tabular-nums">
+            </div>
+            <div class="border-t border-sidebar-muted pt-gutter-sm mt-gutter-xs flex items-baseline justify-between gap-2">
+              <span class="font-title text-title-md text-on-primary">الإجمالي النهائي</span>
+              <span id="posFinalTotalEl" class="font-display text-display-lg-mobile xl:text-display-lg text-accent tabular-nums">0 ج.م</span>
+            </div>
+          </div>
+
+          <!-- Payment Method Selector -->
+          <div class="bg-surface-card border border-outline-variant rounded-lg p-gutter-md flex flex-col gap-gutter-sm">
+            <h3 class="font-title text-title-md text-primary">طريقة الدفع</h3>
+            <div class="grid grid-cols-3 gap-gutter-xs" id="paymentMethodGrid">
+              <button type="button" data-pay="cash" class="pay-method-btn p-gutter-sm rounded-md border-2 border-accent bg-accent-container text-on-accent-container flex flex-col items-center gap-1 text-center">
+                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">payments</span>
+                <span class="font-label text-label-sm">نقدي (Cash)</span>
+              </button>
+              <button type="button" data-pay="transfer" class="pay-method-btn p-gutter-sm rounded-md border border-outline-variant bg-surface hover:border-primary text-on-surface flex flex-col items-center gap-1 text-center">
+                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">account_balance</span>
+                <span class="font-label text-label-sm">تحويل / إنستاباي</span>
+              </button>
+              <button type="button" data-pay="wallet" class="pay-method-btn p-gutter-sm rounded-md border border-outline-variant bg-surface hover:border-primary text-on-surface flex flex-col items-center gap-1 text-center">
+                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">wallet</span>
+                <span class="font-label text-label-sm">محفظة إلكترونية</span>
+              </button>
+            </div>
+
+            <!-- Cash Calculator -->
+            <div class="grid grid-cols-2 gap-gutter-sm pt-gutter-xs">
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-label-sm text-on-surface-variant">المبلغ المدفوع</span>
+                <input type="number" id="posPaidInput" min="0" dir="ltr" value="0" class="w-full rounded border border-outline-variant bg-surface px-gutter-sm py-2 font-mono text-mono-lg text-primary text-center tabular-nums">
+              </label>
+              <div class="flex flex-col gap-1">
+                <span id="posRemainingLabel" class="font-label text-label-sm text-on-surface-variant">المتبقي للعميل</span>
+                <div id="posRemainingBox" class="w-full rounded border border-success bg-success-container px-gutter-sm py-2 font-mono text-mono-lg text-on-success-container text-center tabular-nums">0 ج.م</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Primary Action Buttons -->
+          <div class="flex flex-col gap-gutter-sm">
+            <button id="saveAndPrintBtn" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-4 rounded-md bg-accent hover:bg-accent-hover text-on-accent font-label text-title-md transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">print</span>
+              <span>حفظ وطباعة الفاتورة (F12)</span>
+            </button>
+
+            <div class="grid grid-cols-2 gap-gutter-sm">
+              <button id="saveOnlyBtn" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-2.5 rounded bg-primary hover:opacity-90 text-on-primary font-label text-label-md transition-opacity duration-state-change">
+                <span>حفظ بدون طباعة</span>
+              </button>
+              <button id="holdInvoiceBtn" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-2.5 rounded border border-outline-variant bg-surface-card hover:bg-surface-variant text-on-surface font-label text-label-md transition-colors duration-state-change">
+                <span>تعليق الفاتورة</span>
+              </button>
+            </div>
+          </div>
+        </aside>
+      </main>
+    </div>
+  </div>
+
+  <!-- Held Invoices Modal -->
+  <div id="heldInvoicesModal" class="hidden fixed inset-0 z-50 bg-sidebar/70 flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="modal-animate bg-surface-card border border-outline-variant rounded-xl w-full max-w-xl overflow-hidden flex flex-col max-h-[85vh]">
+      <header class="bg-primary text-on-primary px-6 py-4 flex items-center justify-between">
+        <h3 class="font-headline text-headline-md">الفواتير المعلقة</h3>
+        <button type="button" id="closeHeldModalBtn" class="w-8 h-8 rounded bg-sidebar text-on-sidebar flex items-center justify-center">
+          <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      </header>
+      <div id="heldInvoicesList" class="p-6 overflow-y-auto flex flex-col gap-3"></div>
+    </div>
+  </div>
+
+  <div id="printArea"></div>
+  <script type="module" src="js/pages/pos.js"></script>
+</body>
+</html>

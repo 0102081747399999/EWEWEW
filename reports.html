@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>التقارير وحركة الأجهزة — مصطفى الشربنوبي</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="js/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Red+Hat+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="bg-surface text-on-surface font-body">
+  <div id="fileNotice" class="hidden bg-warning-container text-on-warning-container border-b border-warning px-6 py-3 text-center font-label text-label-md">
+    تنبيه: تم فتح الملف مباشرة عبر بروتوكول file://. لتفعيل وحدات JavaScript وربط Firebase، يرجى تشغيل ملف <strong>start-server.bat</strong> أو فتح المشروع عبر Live Server.
+  </div>
+  <script>if (location.protocol === 'file:') document.getElementById('fileNotice').classList.remove('hidden');</script>
+
+  <div class="min-h-screen flex bg-surface overflow-x-hidden">
+    <aside id="appSidebar"></aside>
+
+    <div class="flex-1 flex flex-col min-w-0">
+      <header id="appHeader"></header>
+
+      <main class="flex-1 p-gutter-lg flex flex-col gap-gutter-lg min-w-0">
+        <div class="flex items-center justify-between gap-gutter-md flex-wrap">
+          <div>
+            <h2 class="font-headline text-headline-lg text-primary">التقارير الشاملة وتتبع حركة الأجهزة (IMEI Lifecycle)</h2>
+            <p class="font-body text-body-md text-on-surface-variant">تحليلات مالية، جرد مخزون، وتاريخ كامل لكل جهاز من لحظة الشراء حتى البيع</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="exportExcelBtn" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded bg-success text-on-primary font-label text-label-md hover:opacity-90">
+              <span class="material-symbols-outlined text-[18px]">download</span>
+              <span>تصدير Excel</span>
+            </button>
+            <button type="button" id="printA4Btn" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded bg-primary text-on-primary font-label text-label-md hover:opacity-90">
+              <span class="material-symbols-outlined text-[18px]">print</span>
+              <span>طباعة التقرير A4</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 7 Report Selector Cards -->
+        <section id="reportSelectorGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-gutter-sm"></section>
+
+        <!-- Report Summary Cards -->
+        <section id="reportSummaryRow" class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md"></section>
+
+        <!-- Dynamic Report Content Area -->
+        <section id="reportBodyCard" class="bg-surface-card border border-outline-variant rounded-xl overflow-hidden"></section>
+      </main>
+    </div>
+  </div>
+
+  <div id="printArea"></div>
+  <script type="module" src="js/pages/reports.js"></script>
+</body>
+</html>

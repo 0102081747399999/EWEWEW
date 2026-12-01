@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>إعدادات الطباعة والنظام — مصطفى الشربنوبي</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="js/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Red+Hat+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="bg-surface text-on-surface font-body">
+  <div id="fileNotice" class="hidden bg-warning-container text-on-warning-container border-b border-warning px-6 py-3 text-center font-label text-label-md">
+    تنبيه: تم فتح الملف مباشرة عبر بروتوكول file://. لتفعيل وحدات JavaScript وربط Firebase، يرجى تشغيل ملف <strong>start-server.bat</strong> أو فتح المشروع عبر Live Server.
+  </div>
+  <script>if (location.protocol === 'file:') document.getElementById('fileNotice').classList.remove('hidden');</script>
+
+  <div class="min-h-screen flex bg-surface overflow-x-hidden">
+    <aside id="appSidebar"></aside>
+
+    <div class="flex-1 flex flex-col min-w-0">
+      <header id="appHeader"></header>
+
+      <main class="flex-1 p-gutter-lg flex flex-col gap-gutter-lg min-w-0">
+        <div class="flex items-center justify-between gap-gutter-md flex-wrap">
+          <div>
+            <h2 class="font-headline text-headline-lg text-primary">إعدادات الطباعة وبيانات المحل</h2>
+            <p class="font-body text-body-md text-on-surface-variant">تخصيص ترويسة الفواتير والشعار وإعداد الطابعات الثلاثة مع الحفظ الفوري في Firebase</p>
+          </div>
+          <button type="button" id="saveAllSettingsBtn" class="inline-flex items-center gap-2 px-gutter-lg py-3 rounded bg-accent hover:bg-accent-hover text-on-accent font-label text-label-lg">
+            <span class="material-symbols-outlined text-[20px]">save</span>
+            <span>حفظ جميع الإعدادات</span>
+          </button>
+        </div>
+
+        <!-- Store Branding Header Settings -->
+        <section class="bg-surface-card border border-outline-variant rounded-xl p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex items-center gap-3 border-b border-outline-variant pb-3">
+            <span class="w-10 h-10 rounded-md bg-primary text-accent flex items-center justify-center">
+              <span class="material-symbols-outlined text-[22px]">storefront</span>
+            </span>
+            <div>
+              <h3 class="font-title text-title-lg text-primary">بيانات المحل والهوية البصرية (تُحقن تلقائياً في جميع الفواتير)</h3>
+              <p class="font-label text-label-sm text-on-surface-variant">يظهر اسم "مصطفى الشربنوبي" والشعار في أعلى كل فاتورة وملصق وتقرير</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter-lg">
+            <div class="md:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-label-sm text-on-surface-variant">اسم المحل الرسمي (ثابت بالترويسة)</span>
+                <input type="text" id="setStoreName" value="مصطفى الشربنوبي" readonly class="rounded border border-outline-variant bg-surface-variant px-3 py-2 font-title text-title-md text-primary cursor-not-allowed">
+              </label>
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-label-sm text-on-surface-variant">الوصف الفرعي</span>
+                <input type="text" id="setSubtitle" class="rounded border border-outline-variant bg-surface px-3 py-2 font-body text-body-md">
+              </label>
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-label-sm text-on-surface-variant">رقم الهاتف</span>
+                <input type="tel" id="setPhone" dir="ltr" class="rounded border border-outline-variant bg-surface px-3 py-2 font-mono text-mono-md text-right">
+              </label>
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-label-sm text-on-surface-variant">اسم الكاشير / الوردية</span>
+                <div class="grid grid-cols-2 gap-2">
+                  <input type="text" id="setCashier" placeholder="اسم الموظف" class="rounded border border-outline-variant bg-surface px-3 py-2 font-body text-body-md">
+                  <input type="text" id="setShift" placeholder="الوردية" class="rounded border border-outline-variant bg-surface px-3 py-2 font-body text-body-md">
+                </div>
+              </label>
+              <label class="sm:col-span-2 flex flex-col gap-1">
+                <span class="font-label text-label-sm text-on-surface-variant">العنوان</span>
+                <input type="text" id="setAddress" class="rounded border border-outline-variant bg-surface px-3 py-2 font-body text-body-md">
+              </label>
+              <label class="sm:col-span-2 flex flex-col gap-1">
+                <span class="font-label text-label-sm text-on-surface-variant">رسالة تذييل الفاتورة (سياسة الضمان والاستبدال)</span>
+                <textarea id="setFooter" rows="2" class="rounded border border-outline-variant bg-surface px-3 py-2 font-body text-body-md"></textarea>
+              </label>
+            </div>
+
+            <!-- Logo Upload -->
+            <div class="md:col-span-4 bg-surface border border-outline-variant rounded-lg p-4 flex flex-col items-center justify-center gap-3 text-center">
+              <div id="logoPreviewBox" class="w-24 h-24 rounded-xl bg-primary text-accent flex items-center justify-center overflow-hidden border-2 border-accent">
+                <span class="material-symbols-outlined text-[42px]">smartphone</span>
+              </div>
+              <p class="font-label text-label-md text-primary">شعار المحل (Logo)</p>
+              <div class="flex items-center gap-2">
+                <label class="px-3 py-1.5 rounded bg-primary text-on-primary font-label text-label-sm cursor-pointer hover:opacity-90">
+                  <span>رفع شعار</span>
+                  <input type="file" id="logoUploadInput" accept="image/*" class="hidden">
+                </label>
+                <button type="button" id="removeLogoBtn" class="px-3 py-1.5 rounded border border-outline-variant text-error font-label text-label-sm">إزالة</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3 Dedicated Printer Configuration Cards -->
+        <section class="grid grid-cols-1 lg:grid-cols-3 gap-gutter-md items-stretch">
+          <!-- Card 1: 80mm Thermal Printer -->
+          <article class="bg-surface-card border border-outline-variant rounded-xl p-gutter-lg flex flex-col justify-between gap-4">
+            <div class="flex flex-col gap-4">
+              <div class="flex items-center gap-3">
+                <span class="w-10 h-10 rounded-md bg-accent-container text-on-accent-container flex items-center justify-center">
+                  <span class="material-symbols-outlined text-[22px]">receipt_long</span>
+                </span>
+                <div>
+                  <h3 class="font-title text-title-md text-primary">1. طابعة فواتير حرارية (80mm)</h3>
+                  <span class="font-label text-label-sm text-success">متصلة وجاهزة</span>
+                </div>
+              </div>
+
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-label-sm text-on-surface-variant">الطابعة الافتراضية</span>
+                <select id="setThermalPrinter" class="rounded border border-outline-variant bg-surface px-3 py-2 font-body text-body-md">
+                  <option>XP-80C Thermal Receipt (USB001)</option>
+                  <option>Epson TM-T88VI (80mm)</option>
+                  <option>Rongta RP326 Thermal</option>
+                  <option>طابعة المتصفح الافتراضية</option>
+                </select>
+              </label>
+
+              <label class="flex items-center justify-between bg-surface border border-outline-variant rounded-md px-3 py-2 cursor-pointer">
+                <span class="font-label text-label-sm text-primary">طباعة تلقائية عند حفظ الفاتورة</span>
+                <input type="checkbox" id="setAutoPrint" class="rounded border-outline text-primary focus:ring-primary">
+              </label>
+
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-label-sm text-on-surface-variant">معاينة قالب الفاتورة</span>
+                <select id="setReceiptTemplate" class="rounded border border-outline-variant bg-surface px-3 py-2 font-body text-body-md">
+                  <option value="sale">فاتورة بيع</option>
+                  <option value="purchase">إيصال شراء جهاز</option>
+                  <option value="device">إيصال استلام وفحص</option>
+                </select>
+              </label>
+
+              <div id="thermalPreviewBox" class="bg-surface border border-outline-variant rounded-lg p-3 max-h-64 overflow-y-auto"></div>
+            </div>
+
+            <button type="button" id="testThermalBtn" class="w-full py-2.5 rounded bg-primary text-on-primary font-label text-label-md hover:opacity-90">تجربة طباعة حرارية</button>
+          </article>
+
+          <!-- Card 2: Barcode Label Printer -->
+          <article class="bg-surface-card border border-outline-variant rounded-xl p-gutter-lg flex flex-col justify-between gap-4">
+            <div class="flex flex-col gap-4">
+              <div class="flex items-center gap-3">
+                <span class="w-10 h-10 rounded-md bg-primary-container text-on-primary-container flex items-center justify-center">
+                  <span class="material-symbols-outlined text-[22px]">barcode</span>
+                </span>
+                <div>
+                  <h3 class="font-title text-title-md text-primary">2. طابعة ملصقات باركود</h3>
+                  <span class="font-label text-label-sm text-success">متصلة وجاهزة</span>
+                </div>
+              </div>
+
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-label-sm text-on-surface-variant">طابعة الملصقات الافتراضية</span>
+                <select id="setLabelPrinter" class="rounded border border-outline-variant bg-surface px-3 py-2 font-body text-body-md">
+                  <option>Xprinter XP-365B Barcode (USB002)</option>
+                  <option>Zebra ZD220 Thermal Label</option>
+                  <option>TSC TE200 Barcode Printer</option>
+                  <option>طابعة المتصفح الافتراضية</option>
+                </select>
+              </label>
+
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-label-sm text-on-surface-variant">مقاس الملصق (Label Size)</span>
+                <select id="setLabelSize" class="rounded border border-outline-variant bg-surface px-3 py-2 font-mono text-mono-md">
+                  <option value="50x25">50x25mm (قياسي)</option>
+                  <option value="40x20">40x20mm (صغير)</option>
+                  <option value="58x30">58x30mm (عريض)</option>
+                </select>
+              </label>
+
+              <div class="bg-surface border border-outline-variant rounded-lg p-4 flex flex-col items-center gap-2">
+                <span class="font-label text-label-sm text-on-surface-variant">معاينة ملصق السيريال فقط</span>
+                <div id="labelPreviewBox" class="w-full flex justify-center"></div>
+              </div>
+            </div>
+
+            <button type="button" id="testLabelBtn" class="w-full py-2.5 rounded bg-accent hover:bg-accent-hover text-on-accent font-label text-label-md">تجربة طباعة ملصق</button>
+          </article>
+
+          <!-- Card 3: Standard A4 Printer & Firebase Tools -->
+          <article class="bg-surface-card border border-outline-variant rounded-xl p-gutter-lg flex flex-col justify-between gap-4">
+            <div class="flex flex-col gap-4">
+              <div class="flex items-center gap-3">
+                <span class="w-10 h-10 rounded-md bg-surface-variant text-primary flex items-center justify-center">
+                  <span class="material-symbols-outlined text-[22px]">print</span>
+                </span>
+                <div>
+                  <h3 class="font-title text-title-md text-primary">3. طابعة عادية (A4)</h3>
+                  <span class="font-label text-label-sm text-on-surface-variant">للفواتير الرسمية والتقارير</span>
+                </div>
+              </div>
+
+              <label class="flex flex-col gap-1">
+                <span class="font-label text-label-sm text-on-surface-variant">طابعة A4 الافتراضية</span>
+                <select id="setA4Printer" class="rounded border border-outline-variant bg-surface px-3 py-2 font-body text-body-md">
+                  <option>HP LaserJet Pro M404dn</option>
+                  <option>Canon i-SENSYS LBP226dw</option>
+                  <option>حفظ كملف PDF / طابعة النظام</option>
+                </select>
+              </label>
+
+              <div class="bg-surface border border-outline-variant rounded-lg p-4 flex flex-col gap-2">
+                <div class="flex items-center justify-between">
+                  <span class="font-title text-title-md text-primary">حالة قاعدة بيانات Firebase</span>
+                  <span id="fbStatusPill" class="font-label text-label-sm px-2.5 py-0.5 rounded-full">جاري الفحص...</span>
+                </div>
+                <p class="font-mono text-mono-md text-on-surface-variant">Project: ewewew-142de</p>
+                <div class="grid grid-cols-2 gap-2 pt-2">
+                  <button type="button" id="exportBackupBtn" class="px-3 py-2 rounded border border-outline-variant bg-surface-card hover:bg-surface-variant text-primary font-label text-label-sm">تصدير نسخة JSON</button>
+                  <button type="button" id="reseedDemoBtn" class="px-3 py-2 rounded border border-warning bg-warning-container text-on-warning-container font-label text-label-sm">استعادة البيانات التجريبية</button>
+                </div>
+              </div>
+            </div>
+
+            <button type="button" id="testA4Btn" class="w-full py-2.5 rounded border border-primary bg-surface hover:bg-primary-container text-primary font-label text-label-md">تجربة طباعة تقرير A4</button>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="printArea"></div>
+  <script type="module" src="js/pages/settings.js"></script>
+</body>
+</html>

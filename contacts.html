@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>العملاء والموردين — مصطفى الشربنوبي</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="js/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Red+Hat+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="bg-surface text-on-surface font-body">
+  <div id="fileNotice" class="hidden bg-warning-container text-on-warning-container border-b border-warning px-6 py-3 text-center font-label text-label-md">
+    تنبيه: تم فتح الملف مباشرة عبر بروتوكول file://. لتفعيل وحدات JavaScript وربط Firebase، يرجى تشغيل ملف <strong>start-server.bat</strong> أو فتح المشروع عبر Live Server.
+  </div>
+  <script>if (location.protocol === 'file:') document.getElementById('fileNotice').classList.remove('hidden');</script>
+
+  <div class="min-h-screen flex bg-surface overflow-x-hidden">
+    <aside id="appSidebar"></aside>
+
+    <div class="flex-1 flex flex-col min-w-0">
+      <header id="appHeader"></header>
+
+      <main class="flex-1 p-gutter-lg flex flex-col gap-gutter-md min-w-0">
+        <div class="flex items-center justify-between gap-gutter-md flex-wrap">
+          <div>
+            <h2 class="font-headline text-headline-lg text-primary">إدارة العملاء والموردين والحسابات الآجلة</h2>
+            <p class="font-body text-body-md text-on-surface-variant">متابعة التعاملات المالية، سجل الفواتير، وتحصيل أو سداد الدفعات المستحقة</p>
+          </div>
+          <button id="openAddContactBtn" type="button" class="inline-flex items-center gap-gutter-sm px-gutter-lg py-3 rounded bg-accent hover:bg-accent-hover text-on-accent font-label text-label-lg">
+            <span class="material-symbols-outlined text-[20px]">person_add</span>
+            <span>إضافة عميل / مورد</span>
+          </button>
+        </div>
+
+        <!-- Tabs & Search -->
+        <section class="bg-surface-card border border-outline-variant rounded-lg p-gutter-md flex items-center justify-between gap-gutter-md flex-wrap">
+          <div class="flex items-center gap-2">
+            <button type="button" id="tabCustomers" class="px-5 py-2 rounded-full bg-primary text-on-primary font-label text-label-md">العملاء (<span id="cusCount">0</span>)</button>
+            <button type="button" id="tabSuppliers" class="px-5 py-2 rounded-full bg-surface-variant text-on-surface-variant font-label text-label-md">الموردين (<span id="supCount">0</span>)</button>
+            <label class="inline-flex items-center gap-2 mr-3 cursor-pointer">
+              <input type="checkbox" id="onlyDueFilter" class="rounded border-outline text-primary focus:ring-primary">
+              <span class="font-label text-label-sm text-on-surface-variant">عليهم مستحقات فقط</span>
+            </label>
+          </div>
+
+          <div class="relative w-full md:w-80">
+            <span class="material-symbols-outlined text-outline text-[20px] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+            <input type="search" id="contactSearchInput" placeholder="ابحث بالاسم أو رقم الهاتف..." class="w-full rounded border border-outline-variant bg-surface pr-10 pl-3 py-2 font-body text-body-md">
+          </div>
+        </section>
+
+        <!-- Contacts Table -->
+        <section class="bg-surface-card border border-outline-variant rounded-lg overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-right border-collapse">
+              <thead class="bg-surface-variant border-b border-outline-variant">
+                <tr>
+                  <th scope="col" class="px-4 py-3 font-label text-label-sm text-on-surface-variant">الاسم</th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-sm text-on-surface-variant">رقم الهاتف</th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-sm text-on-surface-variant">إجمالي التعاملات</th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-sm text-on-surface-variant">المبالغ المدفوعة</th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-sm text-on-surface-variant">المبالغ المستحقة (الآجل)</th>
+                  <th scope="col" class="px-4 py-3 font-label text-label-sm text-on-surface-variant">سجل الفواتير والدفعات</th>
+                </tr>
+              </thead>
+              <tbody id="contactsTableBody" class="divide-y divide-outline-variant"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Add Contact Modal -->
+  <div id="addContactModal" class="hidden fixed inset-0 z-50 bg-sidebar/70 flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <form id="addContactForm" class="modal-animate bg-surface-card border border-outline-variant rounded-xl w-full max-w-md overflow-hidden">
+      <header class="bg-primary text-on-primary px-6 py-4 flex items-center justify-between">
+        <h3 class="font-headline text-headline-md">إضافة عميل أو مورد جديد</h3>
+        <button type="button" id="closeAddContactBtn" class="w-8 h-8 rounded bg-sidebar text-on-sidebar flex items-center justify-center"><span class="material-symbols-outlined text-[18px]">close</span></button>
+      </header>
+      <div class="p-6 flex flex-col gap-4">
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm text-on-surface-variant">النوع</span>
+          <select id="cntType" class="rounded border border-outline-variant bg-surface px-3 py-2 font-body text-body-md">
+            <option value="customer">عميل (Customer)</option>
+            <option value="supplier">مورد (Supplier)</option>
+          </select>
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm text-on-surface-variant">الاسم الكامل</span>
+          <input type="text" id="cntName" required placeholder="مثال: محمد حسن علي" class="rounded border border-outline-variant bg-surface px-3 py-2 font-body text-body-md">
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm text-on-surface-variant">رقم الهاتف</span>
+          <input type="tel" id="cntPhone" dir="ltr" required placeholder="010..." class="rounded border border-outline-variant bg-surface px-3 py-2 font-mono text-mono-md text-right">
+        </label>
+        <label class="flex flex-col gap-1">
+          <span class="font-label text-label-sm text-on-surface-variant">رصيد مستحق مبدئي (اختياري)</span>
+          <input type="number" id="cntInitialDue" min="0" value="0" class="rounded border border-outline-variant bg-surface px-3 py-2 font-mono text-mono-md">
+        </label>
+      </div>
+      <footer class="bg-surface px-6 py-4 border-t border-outline-variant flex justify-end gap-2">
+        <button type="button" id="cancelAddContactBtn" class="px-4 py-2 rounded border border-outline-variant font-label text-label-md">إلغاء</button>
+        <button type="submit" class="px-5 py-2 rounded bg-accent hover:bg-accent-hover text-on-accent font-label text-label-lg">حفظ</button>
+      </footer>
+    </form>
+  </div>
+
+  <!-- Slide-Over Drawer for Transaction History & Payment Collection -->
+  <div id="contactDrawerBackdrop" class="hidden fixed inset-0 z-50 bg-sidebar/60 flex justify-end">
+    <aside id="contactDrawer" class="bg-surface-card w-full max-w-lg h-full shadow-2xl border-r border-outline-variant flex flex-col overflow-hidden">
+      <header class="bg-primary text-on-primary px-6 py-4 flex items-center justify-between">
+        <div>
+          <h3 id="drawerName" class="font-headline text-headline-md"></h3>
+          <p id="drawerPhone" class="font-mono text-mono-md text-sidebar-muted"></p>
+        </div>
+        <button type="button" id="closeDrawerBtn" class="w-9 h-9 rounded bg-sidebar text-on-sidebar flex items-center justify-center"><span class="material-symbols-outlined text-[20px]">close</span></button>
+      </header>
+
+      <div class="p-6 overflow-y-auto flex-1 flex flex-col gap-5">
+        <div class="grid grid-cols-3 gap-3">
+          <div class="bg-surface border border-outline-variant rounded-lg p-3">
+            <span class="text-label-sm text-on-surface-variant block">الإجمالي</span>
+            <strong id="drawerVol" class="font-headline text-title-md text-primary tabular-nums">0</strong>
+          </div>
+          <div class="bg-surface border border-outline-variant rounded-lg p-3">
+            <span class="text-label-sm text-on-surface-variant block">المدفوع</span>
+            <strong id="drawerPaid" class="font-headline text-title-md text-success tabular-nums">0</strong>
+          </div>
+          <div class="bg-surface border border-outline-variant rounded-lg p-3">
+            <span class="text-label-sm text-on-surface-variant block">المستحق</span>
+            <strong id="drawerDue" class="font-headline text-title-md text-error tabular-nums">0</strong>
+          </div>
+        </div>
+
+        <!-- Payment Collection Form -->
+        <form id="drawerPayForm" class="bg-accent-container/40 border border-accent rounded-lg p-4 flex flex-col gap-3">
+          <h4 class="font-title text-title-md text-primary">تسجيل دفعة جديدة</h4>
+          <div class="grid grid-cols-2 gap-2">
+            <input type="number" id="payAmountInput" min="1" required placeholder="المبلغ (ج.م)" class="rounded border border-outline-variant bg-surface-card px-3 py-2 font-mono text-mono-md">
+            <input type="text" id="payNoteInput" placeholder="ملاحظة (نقدي / إنستاباي)" value="تحصيل دفعة من الحساب" class="rounded border border-outline-variant bg-surface-card px-3 py-2 font-body text-body-md">
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded bg-accent hover:bg-accent-hover text-on-accent font-label text-label-lg">تسجيل الدفعة الآن</button>
+        </form>
+
+        <div>
+          <h4 class="font-title text-title-md text-primary mb-3">سجل المشتريات والمبيعات والدفعات</h4>
+          <div id="drawerTxList" class="flex flex-col gap-3"></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <div id="printArea"></div>
+  <script type="module" src="js/pages/contacts.js"></script>
+</body>
+</html>
