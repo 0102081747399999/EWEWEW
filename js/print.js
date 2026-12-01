@@ -168,20 +168,121 @@ export function buildThermalReceiptHtml(invoice, settings) {
 }
 
 /**
- * Builds HTML for a Serial-Only Thermal Sticker (Strictly NO prices!)
+ * Builds HTML for a Barcode / Serial-Only Thermal Sticker
+ * Strictly Barcode + Serial/IMEI number ONLY — NO store name, NO extra text, NO prices!
  */
 export function buildSerialOnlyStickerHtml(item, settings) {
-  const storeName = escapeHtml(resolveStoreName(settings));
   const size = settings?.labelSize || "50x25";
   const widthMap = { "40x20": "40mm", "50x25": "50mm", "58x30": "58mm" };
   const w = widthMap[size] || "50mm";
 
   return `
-    <div dir="rtl" style="width:${w};padding:6px 8px;border:1px dashed #CBD5E1;border-radius:6px;background:#FFFFFF;color:#111C44;text-align:center;font-family:'Cairo',sans-serif;page-break-inside:avoid;margin:6px auto;">
-      <div style="font-size:11px;font-weight:800;letter-spacing:0.2px;margin-bottom:3px;color:#111C44;">${storeName}</div>
-      ${generateBarcodeSVG(item.code, { height: 34, width: 170 })}
-      <div style="font-family:'Red Hat Mono',monospace;font-size:11px;font-weight:700;margin-top:3px;direction:ltr;letter-spacing:0.5px;color:#0F172A;">${escapeHtml(item.code)}</div>
-      ${item.codeType ? `<div style="font-size:9px;color:#64748B;">${escapeHtml(item.codeType)}</div>` : ""}
+    <div dir="ltr" style="width:${w};padding:6px 8px;border:1px dashed #CBD5E1;border-radius:4px;background:#FFFFFF;color:#0F172A;text-align:center;font-family:'Red Hat Mono',monospace;page-break-inside:avoid;margin:6px auto;">
+      ${generateBarcodeSVG(item.code, { height: 38, width: 175 })}
+      <div style="font-family:'Red Hat Mono',monospace;font-size:12px;font-weight:700;margin-top:4px;direction:ltr;letter-spacing:0.6px;color:#0F172A;">${escapeHtml(item.code)}</div>
+    </div>
+  `;
+}
+
+function formatUsDate(isoDate) {
+  const raw = String(isoDate || "").trim();
+  const m = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (m) return `${m[2]}/${m[3]}/${m[1]}`;
+  const d = new Date();
+  return `${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getDate()).padStart(2, "0")}/${d.getFullYear()}`;
+}
+
+function buildBatterySvg(pct) {
+  const val = Math.max(0, Math.min(100, Number(pct) || 0));
+  const fillW = Math.round((val / 100) * 20);
+  const fillColor = val >= 85 ? "#111C44" : val >= 75 ? "#B45309" : "#DC2626";
+  return `
+    <svg width="28" height="14" viewBox="0 0 28 14" style="display:inline-block;vertical-align:middle;" aria-hidden="true">
+      <rect x="1" y="1" width="23" height="12" rx="2" fill="none" stroke="#0F172A" stroke-width="1.5"/>
+      <rect x="24.5" y="4" width="2.5" height="6" rx="1" fill="#0F172A"/>
+      <rect x="2.5" y="2.5" width="${fillW}" height="9" rx="1" fill="${fillColor}"/>
+    </svg>
+  `;
+}
+
+/**
+ * Builds HTML for the Device Diagnostic / Info Sticker (stuck on back of iPhone)
+ */
+export function buildDeviceDiagnosticStickerHtml(device, settings) {
+  const imei = escapeHtml(device?.imei || "354619647563633");
+  const model = escapeHtml(device?.model || "iPhone 13 Pro");
+  const partNumber = String(device?.partNumber || "").trim();
+  const storage = escapeHtml(String(device?.storage || "256GB").replace(/GB/i, " GB").replace(/TB/i, " TB"));
+  const simStatus = escapeHtml(device?.simStatus || "Unlocked");
+  const serial = escapeHtml(device?.serial || "F2LZN892Q19A");
+  const fmiStatus = escapeHtml(device?.fmiStatus || "Off");
+  const iosVersion = escapeHtml(device?.iosVersion || "18.2");
+  const color = escapeHtml(device?.color || "Graphite");
+  const workingStatus = escapeHtml(
+    device?.workingStatus || (device?.defects ? "Check Notes" : "100% Working Phone")
+  );
+  const battery = Number(device?.batteryHealth ?? 100);
+  const dateStr = escapeHtml(formatUsDate(device?.entryDate));
+
+  const headerMode = settings?.diagHeaderMode || "clean";
+  let sideHeaderHtml = "";
+  if (headerMode === "qc") {
+    sideHeaderHtml = `
+      <div style="border:1.5px solid #0F172A;border-radius:4px;padding:3px 6px;text-align:center;line-height:1.15;flex-shrink:0;">
+        <div style="font-size:8px;font-weight:800;letter-spacing:0.4px;color:#0F172A;">DIAGNOSTIC</div>
+        <div style="font-size:9px;font-weight:900;color:#111C44;">QC PASSED</div>
+      </div>
+    `;
+  } else if (headerMode === "store") {
+    sideHeaderHtml = `
+      <div style="border:1px solid #111C44;border-radius:4px;padding:3px 6px;text-align:center;line-height:1.2;flex-shrink:0;font-family:'Cairo',sans-serif;">
+        <div style="font-size:9px;font-weight:800;color:#111C44;">${escapeHtml(resolveStoreName(settings))}</div>
+      </div>
+    `;
+  }
+
+  const modelParts = ["Apple", model];
+  if (partNumber) modelParts.push(escapeHtml(partNumber));
+  modelParts.push(storage, simStatus);
+  const fullModelLine = modelParts.join(", ");
+
+  return `
+    <div dir="ltr" style="width:70mm;max-width:100%;padding:7px 9px;border:1.5px solid #0F172A;border-radius:6px;background:#FFFFFF;color:#0F172A;font-family:'Cairo','Red Hat Mono',sans-serif;page-break-inside:avoid;margin:6px auto;text-align:left;">
+      <!-- Top Row: IMEI Barcode + Optional Diagnostic Badge -->
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:5px;">
+        <div style="flex:1;min-width:0;text-align:center;">
+          ${generateBarcodeSVG(device?.imei || "354619647563633", { height: 28, width: 175 })}
+          <div style="font-family:'Red Hat Mono',monospace;font-size:10px;font-weight:700;letter-spacing:0.6px;margin-top:2px;color:#0F172A;">${imei}</div>
+        </div>
+        ${sideHeaderHtml}
+      </div>
+
+      <!-- Full Model Bar -->
+      <div style="border-top:1.5px solid #0F172A;border-bottom:1.5px solid #0F172A;padding:3px 2px;margin-bottom:5px;font-size:10px;font-weight:800;text-align:center;color:#0F172A;letter-spacing:0.1px;">
+        ${fullModelLine}
+      </div>
+
+      <!-- Two Columns: Left (Device Info) & Right (Date, Sim, Battery) -->
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;font-size:9.5px;line-height:1.45;">
+        <!-- Left Column -->
+        <div style="flex:1.25;min-width:0;">
+          <div><strong>Sr#</strong> <span style="font-family:'Red Hat Mono',monospace;font-weight:600;">${serial}</span></div>
+          <div><strong>FMI:</strong> ${fmiStatus}</div>
+          <div><strong>Version:</strong> ${iosVersion}</div>
+          <div><strong>Color:</strong> ${color}</div>
+          <div style="font-weight:800;margin-top:2px;color:#111C44;">${workingStatus}</div>
+        </div>
+
+        <!-- Right Column -->
+        <div style="flex:0.9;min-width:0;text-align:right;border-left:1px dashed #CBD5E1;padding-left:6px;">
+          <div style="font-family:'Red Hat Mono',monospace;font-weight:700;">${dateStr}</div>
+          <div><strong>Sim:</strong> ${simStatus}</div>
+          <div style="display:flex;align-items:center;justify-content:flex-end;gap:4px;margin-top:5px;">
+            ${buildBatterySvg(battery)}
+            <span style="font-family:'Red Hat Mono',monospace;font-size:12px;font-weight:800;color:#0F172A;">${battery}%</span>
+          </div>
+        </div>
+      </div>
     </div>
   `;
 }
@@ -215,21 +316,13 @@ export function printSerialStickers(items, settings) {
   triggerPrintHtml(`<div style="display:flex;flex-direction:column;align-items:center;gap:8px;">${stickers.join("")}</div>`);
 }
 
-export function printDeviceBarcodeLabel(device, settings) {
-  const storeName = escapeHtml(resolveStoreName(settings));
-  const html = `
-    <div dir="rtl" style="width:58mm;padding:8px 10px;border:1px solid #CBD5E1;border-radius:6px;background:#FFFFFF;color:#111C44;text-align:center;font-family:'Cairo',sans-serif;margin:8px auto;">
-      <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:800;border-bottom:1px solid #E2E8F0;padding-bottom:3px;margin-bottom:4px;">
-        <span>${storeName}</span>
-        <span style="font-family:'Red Hat Mono',monospace;">${escapeHtml(device.batteryHealth)}%</span>
-      </div>
-      <div style="font-size:11px;font-weight:700;margin-bottom:4px;">${escapeHtml(device.model)} · ${escapeHtml(device.storage)}</div>
-      ${generateBarcodeSVG(device.imei, { height: 34, width: 185 })}
-      <div style="font-family:'Red Hat Mono',monospace;font-size:10px;font-weight:700;margin-top:3px;direction:ltr;">IMEI: ${escapeHtml(device.imei)}</div>
-      <div style="font-family:'Red Hat Mono',monospace;font-size:9px;color:#475569;direction:ltr;">SN: ${escapeHtml(device.serial)}</div>
-    </div>
-  `;
+export function printDeviceDiagnosticSticker(device, settings) {
+  const html = buildDeviceDiagnosticStickerHtml(device, settings);
   triggerPrintHtml(html);
+}
+
+export function printDeviceBarcodeLabel(device, settings) {
+  printDeviceDiagnosticSticker(device, settings);
 }
 
 export function printA4Report(title, subtitle, columns, rows, summaryHtml, settings) {

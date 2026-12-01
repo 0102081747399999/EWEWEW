@@ -71,7 +71,8 @@ export function initLayout(activePageId) {
         : "مصطفى الشرنوبي"
     );
     const subtitle = escapeHtml(settings.storeSubtitle || "للموبايلات والإكسسوارات");
-    const cashierName = escapeHtml(settings.cashierName || "أحمد محمود");
+    const rawCashier = String(settings.cashierName || "").trim();
+    const cashierName = escapeHtml(!rawCashier || rawCashier === "أحمد محمود" ? "مصطفى الشرنوبي" : rawCashier);
     const shiftName = escapeHtml(settings.shiftName || "الوردية الصباحية");
 
     const logoBlock = settings.logoDataUrl

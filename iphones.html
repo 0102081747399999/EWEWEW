@@ -158,10 +158,37 @@
             </label>
           </div>
 
-          <label class="flex flex-col gap-1">
-            <span class="font-label text-label-sm text-on-surface-variant">اللون</span>
-            <input type="text" id="ipColor" value="Natural Titanium" placeholder="مثال: Natural Titanium / Black / Desert Titanium" required class="rounded border border-outline-variant bg-surface px-gutter-sm py-2 font-body text-body-md">
-          </label>
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm text-on-surface-variant">اللون</span>
+              <input type="text" id="ipColor" value="Natural Titanium" placeholder="مثال: Natural Titanium / Graphite" required class="rounded border border-outline-variant bg-surface px-gutter-sm py-2 font-body text-body-md">
+            </label>
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm text-on-surface-variant">Part Number (اختياري)</span>
+              <input type="text" id="ipPartNumber" dir="ltr" placeholder="MLVC3LL/A" class="rounded border border-outline-variant bg-surface px-gutter-sm py-2 font-mono text-mono-md text-right uppercase">
+            </label>
+          </div>
+
+          <div class="grid grid-cols-3 gap-gutter-xs">
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm text-on-surface-variant">iOS Version</span>
+              <input type="text" id="ipIosVersion" dir="ltr" value="18.2" placeholder="18.2" class="rounded border border-outline-variant bg-surface px-gutter-sm py-2 font-mono text-mono-md text-center">
+            </label>
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm text-on-surface-variant">FMI (iCloud)</span>
+              <select id="ipFmiStatus" class="rounded border border-outline-variant bg-surface px-gutter-sm py-2 font-mono text-mono-md">
+                <option value="Off">Off</option>
+                <option value="On">On</option>
+              </select>
+            </label>
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm text-on-surface-variant">Sim (الشبكة)</span>
+              <select id="ipSimStatus" class="rounded border border-outline-variant bg-surface px-gutter-sm py-2 font-mono text-mono-md">
+                <option value="Unlocked">Unlocked</option>
+                <option value="Locked">Locked</option>
+              </select>
+            </label>
+          </div>
 
           <label class="flex flex-col gap-1">
             <span class="font-label text-label-sm text-on-surface-variant">رقم IMEI (15 رقم — غير قابل للتكرار)</span>
@@ -235,7 +262,7 @@
       <footer class="bg-surface px-gutter-lg py-gutter-md border-t border-outline-variant flex items-center justify-end gap-gutter-sm flex-wrap">
         <button type="button" id="cancelIphoneBtn" class="px-gutter-md py-2.5 rounded border border-outline-variant text-on-surface font-label text-label-md">إلغاء</button>
         <button type="submit" id="saveIphoneBtn" class="px-gutter-lg py-2.5 rounded bg-primary hover:opacity-90 text-on-primary font-label text-label-lg">حفظ الجهاز</button>
-        <button type="button" id="saveAndPrintIphoneBtn" class="px-gutter-lg py-2.5 rounded bg-accent hover:bg-accent-hover text-on-accent font-label text-label-lg">حفظ وطباعة ملصق الباركود</button>
+        <button type="button" id="saveAndPrintIphoneBtn" class="px-gutter-lg py-2.5 rounded bg-accent hover:bg-accent-hover text-on-accent font-label text-label-lg">حفظ وطباعة استيكر المواصفات</button>
       </footer>
     </form>
   </div>

@@ -1,5 +1,5 @@
 import { store } from "./firebase.js";
-import { escapeHtml, printDeviceBarcodeLabel } from "./print.js";
+import { escapeHtml, printDeviceDiagnosticSticker, printSerialStickers } from "./print.js";
 
 /**
  * Dynamically loads Tesseract.js only when Camera OCR capture is triggered
@@ -443,14 +443,18 @@ export function openDeviceProfileModal(device) {
       </div>
 
       <footer class="bg-surface px-6 py-4 border-t border-outline-variant flex items-center justify-between gap-2 flex-wrap">
-        <div class="flex items-center gap-2">
-          <button type="button" id="dpPrintLabelBtn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded border border-outline-variant bg-surface-card hover:bg-surface-variant text-primary font-label text-label-md">
-            <span class="material-symbols-outlined text-[18px]">qr_code_2</span>
-            <span>طباعة ملصق باركود</span>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button type="button" id="dpPrintDiagBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-primary hover:opacity-90 text-on-primary font-label text-label-sm">
+            <span class="material-symbols-outlined text-[18px]">fact_check</span>
+            <span>استيكر مواصفات الجهاز</span>
           </button>
-          <a href="reports.html?imei=${encodeURIComponent(device.imei)}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded border border-outline-variant bg-surface-card hover:bg-surface-variant text-primary font-label text-label-md">
+          <button type="button" id="dpPrintLabelBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded border border-outline-variant bg-surface-card hover:bg-surface-variant text-primary font-label text-label-sm">
+            <span class="material-symbols-outlined text-[18px]">qr_code_2</span>
+            <span>باركود السيريال فقط</span>
+          </button>
+          <a href="reports.html?imei=${encodeURIComponent(device.imei)}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded border border-outline-variant bg-surface-card hover:bg-surface-variant text-primary font-label text-label-sm">
             <span class="material-symbols-outlined text-[18px]">timeline</span>
-            <span>تتبع كامل بالتقارير</span>
+            <span>تتبع كامل</span>
           </a>
         </div>
         ${
@@ -470,7 +474,10 @@ export function openDeviceProfileModal(device) {
   modal.addEventListener("click", (e) => {
     if (e.target === modal) modal.remove();
   });
+  modal.querySelector("#dpPrintDiagBtn").addEventListener("click", () => {
+    printDeviceDiagnosticSticker(device, settings);
+  });
   modal.querySelector("#dpPrintLabelBtn").addEventListener("click", () => {
-    printDeviceBarcodeLabel(device, settings);
+    printSerialStickers([{ code: device.imei, copies: 1 }], settings);
   });
 }

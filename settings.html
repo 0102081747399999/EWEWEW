@@ -94,9 +94,9 @@
           </div>
         </section>
 
-        <!-- 3 Dedicated Printer Configuration Cards -->
+        <!-- 3 Separated Print Modes Configuration Cards -->
         <section class="grid grid-cols-1 lg:grid-cols-3 gap-gutter-md items-stretch">
-          <!-- Card 1: 80mm Thermal Printer -->
+          <!-- Mode 1: 80mm Customer Receipt -->
           <article class="bg-surface-card border border-outline-variant rounded-xl p-gutter-lg flex flex-col justify-between gap-4">
             <div class="flex flex-col gap-4">
               <div class="flex items-center gap-3">
@@ -104,13 +104,13 @@
                   <span class="material-symbols-outlined text-[22px]">receipt_long</span>
                 </span>
                 <div>
-                  <h3 class="font-title text-title-md text-primary">1. طابعة فواتير حرارية (80mm)</h3>
-                  <span class="font-label text-label-sm text-success">متصلة وجاهزة</span>
+                  <h3 class="font-title text-title-md text-primary">1. طبعة فاتورة العميل (80mm)</h3>
+                  <span class="font-label text-label-sm text-success">باسم مصطفى الشرنوبي وتفاصيل البيع</span>
                 </div>
               </div>
 
               <label class="flex flex-col gap-1">
-                <span class="font-label text-label-sm text-on-surface-variant">الطابعة الافتراضية</span>
+                <span class="font-label text-label-sm text-on-surface-variant">الطابعة الحرارية الافتراضية</span>
                 <select id="setThermalPrinter" class="rounded border border-outline-variant bg-surface px-3 py-2 font-body text-body-md">
                   <option>XP-80C Thermal Receipt (USB001)</option>
                   <option>Epson TM-T88VI (80mm)</option>
@@ -129,17 +129,16 @@
                 <select id="setReceiptTemplate" class="rounded border border-outline-variant bg-surface px-3 py-2 font-body text-body-md">
                   <option value="sale">فاتورة بيع</option>
                   <option value="purchase">إيصال شراء جهاز</option>
-                  <option value="device">إيصال استلام وفحص</option>
                 </select>
               </label>
 
               <div id="thermalPreviewBox" class="bg-surface border border-outline-variant rounded-lg p-3 max-h-64 overflow-y-auto"></div>
             </div>
 
-            <button type="button" id="testThermalBtn" class="w-full py-2.5 rounded bg-primary text-on-primary font-label text-label-md hover:opacity-90">تجربة طباعة حرارية</button>
+            <button type="button" id="testThermalBtn" class="w-full py-2.5 rounded bg-primary text-on-primary font-label text-label-md hover:opacity-90">تجربة طباعة فاتورة العميل</button>
           </article>
 
-          <!-- Card 2: Barcode Label Printer -->
+          <!-- Mode 2: Barcode / Serial Sticker ONLY -->
           <article class="bg-surface-card border border-outline-variant rounded-xl p-gutter-lg flex flex-col justify-between gap-4">
             <div class="flex flex-col gap-4">
               <div class="flex items-center gap-3">
@@ -147,8 +146,8 @@
                   <span class="material-symbols-outlined text-[22px]">barcode</span>
                 </span>
                 <div>
-                  <h3 class="font-title text-title-md text-primary">2. طابعة ملصقات باركود</h3>
-                  <span class="font-label text-label-sm text-success">متصلة وجاهزة</span>
+                  <h3 class="font-title text-title-md text-primary">2. طبعة استيكر الباركود/السيريال</h3>
+                  <span class="font-label text-label-sm text-on-surface-variant">الباركود والرقم فقط بدون أي نصوص إضافية</span>
                 </div>
               </div>
 
@@ -172,50 +171,79 @@
               </label>
 
               <div class="bg-surface border border-outline-variant rounded-lg p-4 flex flex-col items-center gap-2">
-                <span class="font-label text-label-sm text-on-surface-variant">معاينة ملصق السيريال فقط</span>
+                <span class="font-label text-label-sm text-on-surface-variant">معاينة ملصق الباركود/السيريال فقط</span>
                 <div id="labelPreviewBox" class="w-full flex justify-center"></div>
               </div>
             </div>
 
-            <button type="button" id="testLabelBtn" class="w-full py-2.5 rounded bg-accent hover:bg-accent-hover text-on-accent font-label text-label-md">تجربة طباعة ملصق</button>
+            <button type="button" id="testLabelBtn" class="w-full py-2.5 rounded bg-accent hover:bg-accent-hover text-on-accent font-label text-label-md">تجربة طباعة استيكر السيريال</button>
           </article>
 
-          <!-- Card 3: Standard A4 Printer & Firebase Tools -->
+          <!-- Mode 3: Device Diagnostic / Info Sticker (Back of iPhone) -->
           <article class="bg-surface-card border border-outline-variant rounded-xl p-gutter-lg flex flex-col justify-between gap-4">
             <div class="flex flex-col gap-4">
               <div class="flex items-center gap-3">
-                <span class="w-10 h-10 rounded-md bg-surface-variant text-primary flex items-center justify-center">
-                  <span class="material-symbols-outlined text-[22px]">print</span>
+                <span class="w-10 h-10 rounded-md bg-success-container text-on-success-container flex items-center justify-center">
+                  <span class="material-symbols-outlined text-[22px]">fact_check</span>
                 </span>
                 <div>
-                  <h3 class="font-title text-title-md text-primary">3. طابعة عادية (A4)</h3>
-                  <span class="font-label text-label-sm text-on-surface-variant">للفواتير الرسمية والتقارير</span>
+                  <h3 class="font-title text-title-md text-primary">3. استيكر مواصفات وفحص الجهاز</h3>
+                  <span class="font-label text-label-sm text-on-surface-variant">يُلصق على ظهر الهاتف تلقائياً ببياناته</span>
                 </div>
               </div>
 
               <label class="flex flex-col gap-1">
-                <span class="font-label text-label-sm text-on-surface-variant">طابعة A4 الافتراضية</span>
-                <select id="setA4Printer" class="rounded border border-outline-variant bg-surface px-3 py-2 font-body text-body-md">
-                  <option>HP LaserJet Pro M404dn</option>
-                  <option>Canon i-SENSYS LBP226dw</option>
-                  <option>حفظ كملف PDF / طابعة النظام</option>
+                <span class="font-label text-label-sm text-on-surface-variant">ترويسة الجزء العلوي بجانب الباركود</span>
+                <select id="setDiagHeaderMode" class="rounded border border-outline-variant bg-surface px-3 py-2 font-body text-body-md">
+                  <option value="clean">نظيف (بدون شعار بجانب الباركود)</option>
+                  <option value="qc">شعار الفحص (DIAGNOSTIC QC PASSED)</option>
+                  <option value="store">اسم المحل (مصطفى الشرنوبي)</option>
                 </select>
               </label>
 
-              <div class="bg-surface border border-outline-variant rounded-lg p-4 flex flex-col gap-2">
-                <div class="flex items-center justify-between">
-                  <span class="font-title text-title-md text-primary">حالة قاعدة بيانات Firebase</span>
-                  <span id="fbStatusPill" class="font-label text-label-sm px-2.5 py-0.5 rounded-full">جاري الفحص...</span>
-                </div>
-                <p class="font-mono text-mono-md text-on-surface-variant">Project: ewewew-142de</p>
-                <div class="grid grid-cols-2 gap-2 pt-2">
-                  <button type="button" id="exportBackupBtn" class="px-3 py-2 rounded border border-outline-variant bg-surface-card hover:bg-surface-variant text-primary font-label text-label-sm">تصدير نسخة JSON</button>
-                  <button type="button" id="resetAllZeroBtn" class="px-3 py-2 rounded border border-error bg-error-container text-on-error-container font-label text-label-sm">تصفير كافة البيانات (0)</button>
-                </div>
+              <div class="bg-surface border border-outline-variant rounded-lg p-3 flex flex-col items-center gap-2">
+                <span class="font-label text-label-sm text-on-surface-variant">معاينة استيكر ظهر الآيفون</span>
+                <div id="diagPreviewBox" class="w-full flex justify-center overflow-x-auto"></div>
               </div>
             </div>
 
+            <button type="button" id="testDiagBtn" class="w-full py-2.5 rounded bg-primary text-on-primary font-label text-label-md hover:opacity-90">تجربة طباعة استيكر المواصفات</button>
+          </article>
+        </section>
+
+        <!-- A4 Reports Printer & Firebase Cloud Management -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-md">
+          <article class="bg-surface-card border border-outline-variant rounded-xl p-gutter-lg flex flex-col justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <span class="w-10 h-10 rounded-md bg-surface-variant text-primary flex items-center justify-center">
+                <span class="material-symbols-outlined text-[22px]">print</span>
+              </span>
+              <div>
+                <h3 class="font-title text-title-md text-primary">طابعة التقارير الرسمية (A4)</h3>
+                <span class="font-label text-label-sm text-on-surface-variant">لتقارير المبيعات والأرباح وجرد المخزون</span>
+              </div>
+            </div>
+            <label class="flex flex-col gap-1">
+              <span class="font-label text-label-sm text-on-surface-variant">طابعة A4 الافتراضية</span>
+              <select id="setA4Printer" class="rounded border border-outline-variant bg-surface px-3 py-2 font-body text-body-md">
+                <option>HP LaserJet Pro M404dn</option>
+                <option>Canon i-SENSYS LBP226dw</option>
+                <option>حفظ كملف PDF / طابعة النظام</option>
+              </select>
+            </label>
             <button type="button" id="testA4Btn" class="w-full py-2.5 rounded border border-primary bg-surface hover:bg-primary-container text-primary font-label text-label-md">تجربة طباعة تقرير A4</button>
+          </article>
+
+          <article class="bg-surface-card border border-outline-variant rounded-xl p-gutter-lg flex flex-col justify-between gap-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-title text-title-md text-primary">حالة قاعدة بيانات Firebase والنسخ الاحتياطي</h3>
+              <span id="fbStatusPill" class="font-label text-label-sm px-2.5 py-0.5 rounded-full">جاري الفحص...</span>
+            </div>
+            <p class="font-mono text-mono-md text-on-surface-variant">Firebase Project: ewewew-142de</p>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="exportBackupBtn" class="px-3 py-2.5 rounded border border-outline-variant bg-surface hover:bg-surface-variant text-primary font-label text-label-sm">تصدير نسخة JSON</button>
+              <button type="button" id="resetAllZeroBtn" class="px-3 py-2.5 rounded border border-error bg-error-container text-on-error-container font-label text-label-sm">تصفير كافة البيانات (0)</button>
+            </div>
           </article>
         </section>
       </main>

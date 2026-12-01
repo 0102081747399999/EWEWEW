@@ -56,8 +56,9 @@ export const DEFAULT_SETTINGS = {
   receiptTemplate: "sale",
   labelPrinterName: "Xprinter XP-365B Barcode (USB002)",
   labelSize: "50x25",
+  diagHeaderMode: "clean",
   a4PrinterName: "HP LaserJet Pro M404dn",
-  cashierName: "أحمد محمود",
+  cashierName: "مصطفى الشرنوبي",
   shiftName: "الوردية الصباحية"
 };
 
@@ -81,729 +82,6 @@ function todayISO(offsetDays = 0) {
   const d = new Date();
   d.setDate(d.getDate() + offsetDays);
   return d.toISOString().slice(0, 10);
-}
-
-function getDemoSeedData() {
-  const d0 = todayISO(0);
-  const d1 = todayISO(-1);
-  const d2 = todayISO(-2);
-  const d3 = todayISO(-3);
-  const d4 = todayISO(-4);
-  const d5 = todayISO(-5);
-  const d6 = todayISO(-6);
-  const d34 = todayISO(-34);
-
-  return {
-    settings: { ...DEFAULT_SETTINGS, seededAt: new Date().toISOString() },
-    iphones: [
-      {
-        id: "ip_354892104829104",
-        brand: "iPhone",
-        model: "iPhone 15 Pro Max",
-        storage: "256GB",
-        color: "Natural Titanium",
-        imei: "354892104829104",
-        serial: "F2LZN892Q19A",
-        batteryHealth: 98,
-        condition: "مستعمل ممتاز",
-        defects: "",
-        buyPrice: 53000,
-        sellPrice: 58500,
-        supplierName: "شركة النخبة للاستيراد",
-        supplierId: "cnt_sup_1",
-        entryDate: d3,
-        status: "in_stock",
-        soldInvoiceId: null,
-        soldDate: null,
-        soldPrice: null,
-        customerName: null,
-        history: [
-          {
-            date: `${d3} 11:20`,
-            action: "شراء ودخول المخزن",
-            details: "تم الشراء من شركة النخبة للاستيراد بحالة ممتازة (بطارية 98%)",
-            price: 53000,
-            actor: "أحمد محمود"
-          }
-        ],
-        createdAt: `${d3}T11:20:00.000Z`
-      },
-      {
-        id: "ip_359102847561209",
-        brand: "iPhone",
-        model: "iPhone 16 Pro Max",
-        storage: "512GB",
-        color: "Desert Titanium",
-        imei: "359102847561209",
-        serial: "G99X72KL810P",
-        batteryHealth: 100,
-        condition: "جديد متبرشم",
-        defects: "",
-        buyPrice: 71500,
-        sellPrice: 77000,
-        supplierName: "تريد لاين للتوزيع",
-        supplierId: "cnt_sup_2",
-        entryDate: d1,
-        status: "in_stock",
-        soldInvoiceId: null,
-        soldDate: null,
-        soldPrice: null,
-        customerName: null,
-        history: [
-          {
-            date: `${d1} 14:05`,
-            action: "شراء ودخول المخزن",
-            details: "جهاز جديد متبرشم وارد تريد لاين للتوزيع",
-            price: 71500,
-            actor: "أحمد محمود"
-          }
-        ],
-        createdAt: `${d1}T14:05:00.000Z`
-      },
-      {
-        id: "ip_358291047281903",
-        brand: "iPhone",
-        model: "iPhone 13",
-        storage: "128GB",
-        color: "Midnight",
-        imei: "358291047281903",
-        serial: "C39H41PQ772M",
-        batteryHealth: 89,
-        condition: "مستعمل جيد",
-        defects: "خدش بسيط غير ملحوظ في الإطار السفلي",
-        buyPrice: 23500,
-        sellPrice: 26800,
-        supplierName: "طارق حسني",
-        supplierId: "cnt_sup_3",
-        entryDate: d5,
-        status: "in_stock",
-        soldInvoiceId: null,
-        soldDate: null,
-        soldPrice: null,
-        customerName: null,
-        history: [
-          {
-            date: `${d5} 16:40`,
-            action: "شراء عميل (Trade-in)",
-            details: "تم فحص الجهاز واستلامه من العميل طارق حسني",
-            price: 23500,
-            actor: "مصطفى الشرنوبي"
-          }
-        ],
-        createdAt: `${d5}T16:40:00.000Z`
-      },
-      {
-        id: "ip_351120938475610",
-        brand: "iPhone",
-        model: "iPhone 12 Pro",
-        storage: "128GB",
-        color: "Pacific Blue",
-        imei: "351120938475610",
-        serial: "DN8F2910K8LM",
-        batteryHealth: 86,
-        condition: "مستعمل جيد",
-        defects: "",
-        buyPrice: 21000,
-        sellPrice: 24500,
-        supplierName: "شركة النخبة للاستيراد",
-        supplierId: "cnt_sup_1",
-        entryDate: d34,
-        status: "in_stock",
-        soldInvoiceId: null,
-        soldDate: null,
-        soldPrice: null,
-        customerName: null,
-        history: [
-          {
-            date: `${d34} 12:00`,
-            action: "شراء ودخول المخزن",
-            details: "دخول المخزن — بطارية 86%",
-            price: 21000,
-            actor: "مصطفى الشرنوبي"
-          }
-        ],
-        createdAt: `${d34}T12:00:00.000Z`
-      },
-      {
-        id: "ip_357749201938472",
-        brand: "iPhone",
-        model: "iPhone 14 Pro",
-        storage: "256GB",
-        color: "Deep Purple",
-        imei: "357749201938472",
-        serial: "K84M20PL91ZX",
-        batteryHealth: 93,
-        condition: "مستعمل ممتاز",
-        defects: "",
-        buyPrice: 38000,
-        sellPrice: 43200,
-        supplierName: "تريد لاين للتوزيع",
-        supplierId: "cnt_sup_2",
-        entryDate: d4,
-        status: "in_stock",
-        soldInvoiceId: null,
-        soldDate: null,
-        soldPrice: null,
-        customerName: null,
-        history: [
-          {
-            date: `${d4} 13:15`,
-            action: "شراء ودخول المخزن",
-            details: "جهاز وارد كسر زيرو بطارية 93%",
-            price: 38000,
-            actor: "أحمد محمود"
-          }
-        ],
-        createdAt: `${d4}T13:15:00.000Z`
-      },
-      {
-        id: "ip_356610293847511",
-        brand: "iPhone",
-        model: "iPhone 15 Pro",
-        storage: "256GB",
-        color: "Blue Titanium",
-        imei: "356610293847511",
-        serial: "M91Q88ZX12KP",
-        batteryHealth: 97,
-        condition: "مستعمل ممتاز",
-        defects: "",
-        buyPrice: 48500,
-        sellPrice: 54000,
-        supplierName: "شركة النخبة للاستيراد",
-        supplierId: "cnt_sup_1",
-        entryDate: d6,
-        status: "sold",
-        soldInvoiceId: "inv_seed_1",
-        soldDate: d0,
-        soldPrice: 54000,
-        customerName: "كريم عبد الله محمد",
-        history: [
-          {
-            date: `${d6} 10:30`,
-            action: "شراء ودخول المخزن",
-            details: "تم الاستلام من شركة النخبة للاستيراد",
-            price: 48500,
-            actor: "أحمد محمود"
-          },
-          {
-            date: `${d4} 15:00`,
-            action: "تعديل السعر",
-            details: "تحديث سعر البيع المقترح إلى 54,000 ج.م",
-            price: 54000,
-            actor: "مصطفى الشرنوبي"
-          },
-          {
-            date: `${d0} 10:15`,
-            action: "تم البيع (فاتورة #INV-2026-0841)",
-            details: "مباع للعميل كريم عبد الله محمد — نقدي",
-            price: 54000,
-            actor: "أحمد محمود"
-          }
-        ],
-        createdAt: `${d6}T10:30:00.000Z`
-      },
-      {
-        id: "ip_352291038471122",
-        brand: "iPhone",
-        model: "iPhone 13 Pro Max",
-        storage: "256GB",
-        color: "Sierra Blue",
-        imei: "352291038471122",
-        serial: "P72L19MN44XZ",
-        batteryHealth: 91,
-        condition: "مستعمل ممتاز",
-        defects: "",
-        buyPrice: 31000,
-        sellPrice: 35500,
-        supplierName: "طارق حسني",
-        supplierId: "cnt_sup_3",
-        entryDate: d5,
-        status: "sold",
-        soldInvoiceId: "inv_seed_2",
-        soldDate: d1,
-        soldPrice: 35500,
-        customerName: "ياسر محمود السيد",
-        history: [
-          {
-            date: `${d5} 12:00`,
-            action: "شراء ودخول المخزن",
-            details: "تم الشراء وفحص الجهاز بالكامل",
-            price: 31000,
-            actor: "أحمد محمود"
-          },
-          {
-            date: `${d1} 19:20`,
-            action: "تم البيع (فاتورة #INV-2026-0839)",
-            details: "مباع للعميل ياسر محمود السيد — تحويل إنستاباي",
-            price: 35500,
-            actor: "أحمد محمود"
-          }
-        ],
-        createdAt: `${d5}T12:00:00.000Z`
-      }
-    ],
-    accessories: [
-      {
-        id: "acc_1",
-        barcode: "622104928172",
-        name: "شاحن آبل أصلي 20W USB-C",
-        category: "شواحن",
-        quantity: 3,
-        minAlert: 10,
-        buyPrice: 680,
-        sellPrice: 950,
-        createdAt: `${d6}T09:00:00.000Z`
-      },
-      {
-        id: "acc_2",
-        barcode: "622104928199",
-        name: "جراب MagSafe سيليكون أصلي — أسود",
-        category: "جرابات",
-        quantity: 24,
-        minAlert: 8,
-        buyPrice: 400,
-        sellPrice: 650,
-        createdAt: `${d6}T09:00:00.000Z`
-      },
-      {
-        id: "acc_3",
-        barcode: "622104928205",
-        name: "اسكرينة خصوصية iPhone 15 Pro Max",
-        category: "اسكرينات حماية",
-        quantity: 0,
-        minAlert: 10,
-        buyPrice: 120,
-        sellPrice: 250,
-        createdAt: `${d6}T09:00:00.000Z`
-      },
-      {
-        id: "acc_4",
-        barcode: "622104928218",
-        name: "اسكرينة حماية زجاج مقوى 9H",
-        category: "اسكرينات حماية",
-        quantity: 42,
-        minAlert: 15,
-        buyPrice: 90,
-        sellPrice: 250,
-        createdAt: `${d5}T09:00:00.000Z`
-      },
-      {
-        id: "acc_5",
-        barcode: "622104928301",
-        name: "كابل آبل أصلي USB-C إلى Lightning (1 متر)",
-        category: "كابلات",
-        quantity: 19,
-        minAlert: 8,
-        buyPrice: 420,
-        sellPrice: 650,
-        createdAt: `${d4}T09:00:00.000Z`
-      },
-      {
-        id: "acc_6",
-        barcode: "622104928410",
-        name: "سماعة AirPods Pro 2 (USB-C) أصلية",
-        category: "سماعات",
-        quantity: 6,
-        minAlert: 4,
-        buyPrice: 10500,
-        sellPrice: 12200,
-        createdAt: `${d3}T09:00:00.000Z`
-      },
-      {
-        id: "acc_7",
-        barcode: "622104928515",
-        name: "باور بانك Anker MagGo 10000mAh لاسلكي",
-        category: "باور بانك",
-        quantity: 9,
-        minAlert: 5,
-        buyPrice: 2100,
-        sellPrice: 2750,
-        createdAt: `${d2}T09:00:00.000Z`
-      }
-    ],
-    contacts: [
-      {
-        id: "cnt_cus_1",
-        type: "customer",
-        name: "كريم عبد الله محمد",
-        phone: "01029485712",
-        totalVolume: 54950,
-        totalPaid: 54950,
-        totalDue: 0,
-        transactions: [
-          {
-            id: "tx_1",
-            date: d0,
-            type: "فاتورة بيع #INV-2026-0841",
-            description: "iPhone 15 Pro 256GB + شاحن آبل أصلي 20W",
-            amount: 54950,
-            paid: 54950,
-            due: 0
-          }
-        ]
-      },
-      {
-        id: "cnt_cus_2",
-        type: "customer",
-        name: "ياسر محمود السيد",
-        phone: "01148291034",
-        totalVolume: 36150,
-        totalPaid: 32150,
-        totalDue: 4000,
-        transactions: [
-          {
-            id: "tx_2",
-            date: d1,
-            type: "فاتورة بيع #INV-2026-0839",
-            description: "iPhone 13 Pro Max 256GB + جراب MagSafe",
-            amount: 36150,
-            paid: 32150,
-            due: 4000
-          }
-        ]
-      },
-      {
-        id: "cnt_cus_3",
-        type: "customer",
-        name: "عمر فاروق عبد الرحمن",
-        phone: "01283910482",
-        totalVolume: 14950,
-        totalPaid: 14950,
-        totalDue: 0,
-        transactions: [
-          {
-            id: "tx_3",
-            date: d2,
-            type: "فاتورة بيع #INV-2026-0835",
-            description: "AirPods Pro 2 + باور بانك Anker",
-            amount: 14950,
-            paid: 14950,
-            due: 0
-          }
-        ]
-      },
-      {
-        id: "cnt_sup_1",
-        type: "supplier",
-        name: "شركة النخبة للاستيراد",
-        phone: "01001122334",
-        totalVolume: 122500,
-        totalPaid: 102500,
-        totalDue: 20000,
-        transactions: [
-          {
-            id: "tx_s1",
-            date: d3,
-            type: "توريد أجهزة آيفون",
-            description: "iPhone 15 Pro Max + iPhone 15 Pro + iPhone 12 Pro",
-            amount: 122500,
-            paid: 102500,
-            due: 20000
-          }
-        ]
-      },
-      {
-        id: "cnt_sup_2",
-        type: "supplier",
-        name: "تريد لاين للتوزيع",
-        phone: "01099887766",
-        totalVolume: 109500,
-        totalPaid: 109500,
-        totalDue: 0,
-        transactions: [
-          {
-            id: "tx_s2",
-            date: d1,
-            type: "توريد أجهزة جديدة",
-            description: "iPhone 16 Pro Max 512GB + iPhone 14 Pro 256GB",
-            amount: 109500,
-            paid: 109500,
-            due: 0
-          }
-        ]
-      },
-      {
-        id: "cnt_sup_3",
-        type: "supplier",
-        name: "طارق حسني",
-        phone: "01554321987",
-        totalVolume: 54500,
-        totalPaid: 54500,
-        totalDue: 0,
-        transactions: [
-          {
-            id: "tx_s3",
-            date: d5,
-            type: "شراء مستعمل (Trade-in)",
-            description: "iPhone 13 + iPhone 13 Pro Max",
-            amount: 54500,
-            paid: 54500,
-            due: 0
-          }
-        ]
-      }
-    ],
-    invoices: [
-      {
-        id: "inv_seed_1",
-        invoiceNumber: "INV-2026-0841",
-        type: "sale",
-        status: "completed",
-        customerId: "cnt_cus_1",
-        customerName: "كريم عبد الله محمد",
-        customerPhone: "01029485712",
-        items: [
-          {
-            kind: "iphone",
-            refId: "ip_356610293847511",
-            name: "iPhone 15 Pro 256GB — Blue Titanium",
-            imei: "356610293847511",
-            serial: "M91Q88ZX12KP",
-            batteryHealth: 97,
-            qty: 1,
-            unitPrice: 54000,
-            buyPrice: 48500,
-            total: 54000
-          },
-          {
-            kind: "accessory",
-            refId: "acc_1",
-            name: "شاحن آبل أصلي 20W USB-C",
-            barcode: "622104928172",
-            qty: 1,
-            unitPrice: 950,
-            buyPrice: 680,
-            total: 950
-          }
-        ],
-        subtotal: 54950,
-        discount: 0,
-        discountType: "fixed",
-        total: 54950,
-        profit: 5770,
-        paymentMethod: "cash",
-        paidAmount: 55000,
-        remainingAmount: 50,
-        dueAmount: 0,
-        date: d0,
-        createdAt: `${d0}T10:15:00.000Z`
-      },
-      {
-        id: "inv_seed_2",
-        invoiceNumber: "INV-2026-0839",
-        type: "sale",
-        status: "completed",
-        customerId: "cnt_cus_2",
-        customerName: "ياسر محمود السيد",
-        customerPhone: "01148291034",
-        items: [
-          {
-            kind: "iphone",
-            refId: "ip_352291038471122",
-            name: "iPhone 13 Pro Max 256GB — Sierra Blue",
-            imei: "352291038471122",
-            serial: "P72L19MN44XZ",
-            batteryHealth: 91,
-            qty: 1,
-            unitPrice: 35500,
-            buyPrice: 31000,
-            total: 35500
-          },
-          {
-            kind: "accessory",
-            refId: "acc_2",
-            name: "جراب MagSafe سيليكون أصلي — أسود",
-            barcode: "622104928199",
-            qty: 1,
-            unitPrice: 650,
-            buyPrice: 400,
-            total: 650
-          }
-        ],
-        subtotal: 36150,
-        discount: 0,
-        discountType: "fixed",
-        total: 36150,
-        profit: 4750,
-        paymentMethod: "transfer",
-        paidAmount: 32150,
-        remainingAmount: 0,
-        dueAmount: 4000,
-        date: d1,
-        createdAt: `${d1}T19:20:00.000Z`
-      },
-      {
-        id: "inv_seed_3",
-        invoiceNumber: "INV-2026-0835",
-        type: "sale",
-        status: "completed",
-        customerId: "cnt_cus_3",
-        customerName: "عمر فاروق عبد الرحمن",
-        customerPhone: "01283910482",
-        items: [
-          {
-            kind: "accessory",
-            refId: "acc_6",
-            name: "سماعة AirPods Pro 2 (USB-C) أصلية",
-            barcode: "622104928410",
-            qty: 1,
-            unitPrice: 12200,
-            buyPrice: 10500,
-            total: 12200
-          },
-          {
-            kind: "accessory",
-            refId: "acc_7",
-            name: "باور بانك Anker MagGo 10000mAh لاسلكي",
-            barcode: "622104928515",
-            qty: 1,
-            unitPrice: 2750,
-            buyPrice: 2100,
-            total: 2750
-          }
-        ],
-        subtotal: 14950,
-        discount: 0,
-        discountType: "fixed",
-        total: 14950,
-        profit: 2350,
-        paymentMethod: "wallet",
-        paidAmount: 14950,
-        remainingAmount: 0,
-        dueAmount: 0,
-        date: d2,
-        createdAt: `${d2}T17:10:00.000Z`
-      },
-      {
-        id: "inv_seed_4",
-        invoiceNumber: "INV-2026-0831",
-        type: "sale",
-        status: "completed",
-        customerId: null,
-        customerName: "عميل نقدي",
-        customerPhone: "",
-        items: [
-          {
-            kind: "accessory",
-            refId: "acc_4",
-            name: "اسكرينة حماية زجاج مقوى 9H",
-            barcode: "622104928218",
-            qty: 4,
-            unitPrice: 250,
-            buyPrice: 90,
-            total: 1000
-          },
-          {
-            kind: "accessory",
-            refId: "acc_5",
-            name: "كابل آبل أصلي USB-C إلى Lightning (1 متر)",
-            barcode: "622104928301",
-            qty: 2,
-            unitPrice: 650,
-            buyPrice: 420,
-            total: 1300
-          }
-        ],
-        subtotal: 2300,
-        discount: 100,
-        discountType: "fixed",
-        total: 2200,
-        profit: 1000,
-        paymentMethod: "cash",
-        paidAmount: 2200,
-        remainingAmount: 0,
-        dueAmount: 0,
-        date: d4,
-        createdAt: `${d4}T15:30:00.000Z`
-      },
-      {
-        id: "inv_pur_1",
-        invoiceNumber: "PUR-2026-0312",
-        type: "purchase",
-        status: "completed",
-        customerId: "cnt_sup_2",
-        customerName: "تريد لاين للتوزيع",
-        customerPhone: "01099887766",
-        items: [
-          {
-            kind: "iphone",
-            refId: "ip_359102847561209",
-            name: "iPhone 16 Pro Max 512GB — Desert Titanium",
-            imei: "359102847561209",
-            serial: "G99X72KL810P",
-            batteryHealth: 100,
-            qty: 1,
-            unitPrice: 71500,
-            buyPrice: 71500,
-            total: 71500
-          }
-        ],
-        subtotal: 71500,
-        discount: 0,
-        discountType: "fixed",
-        total: 71500,
-        profit: 0,
-        paymentMethod: "transfer",
-        paidAmount: 71500,
-        remainingAmount: 0,
-        dueAmount: 0,
-        date: d1,
-        createdAt: `${d1}T14:05:00.000Z`
-      },
-      {
-        id: "inv_pur_2",
-        invoiceNumber: "PUR-2026-0309",
-        type: "purchase",
-        status: "completed",
-        customerId: "cnt_sup_1",
-        customerName: "شركة النخبة للاستيراد",
-        customerPhone: "01001122334",
-        items: [
-          {
-            kind: "iphone",
-            refId: "ip_354892104829104",
-            name: "iPhone 15 Pro Max 256GB — Natural Titanium",
-            imei: "354892104829104",
-            serial: "F2LZN892Q19A",
-            batteryHealth: 98,
-            qty: 1,
-            unitPrice: 53000,
-            buyPrice: 53000,
-            total: 53000
-          }
-        ],
-        subtotal: 53000,
-        discount: 0,
-        discountType: "fixed",
-        total: 53000,
-        profit: 0,
-        paymentMethod: "cash",
-        paidAmount: 53000,
-        remainingAmount: 0,
-        dueAmount: 0,
-        date: d3,
-        createdAt: `${d3}T11:20:00.000Z`
-      }
-    ],
-    serialQueue: [
-      {
-        id: "sq_1",
-        code: "354892104829104",
-        codeType: "IMEI",
-        label: "iPhone 15 Pro Max 256GB",
-        copies: 1,
-        createdAt: `${d0}T09:00:00.000Z`
-      },
-      {
-        id: "sq_2",
-        code: "F2LZN892Q19A",
-        codeType: "Serial",
-        label: "iPhone 15 Pro Max 256GB",
-        copies: 1,
-        createdAt: `${d0}T09:01:00.000Z`
-      }
-    ]
-  };
 }
 
 class StoreState {
@@ -895,8 +173,8 @@ class StoreState {
         });
       } else {
         const cur = settingsSnap.data() || {};
-        if (!cur.v2Clean) {
-          // Remove old v1 demo seed records if present & fix store name typo
+        if (!cur.v2Clean || !cur.v3CashierClean) {
+          // Remove old v1 demo seed records if present & ensure all store/cashier names are "مصطفى الشرنوبي"
           const batch = writeBatch(db);
           if (cur.seededAt) {
             for (const [colName, ids] of Object.entries(OLD_DEMO_IDS)) {
@@ -907,8 +185,10 @@ class StoreState {
             ...DEFAULT_SETTINGS,
             ...cur,
             storeName: "مصطفى الشرنوبي",
+            cashierName: "مصطفى الشرنوبي",
             address: String(cur.address || DEFAULT_SETTINGS.address).replace(/الشربنوبي/g, "الشرنوبي"),
             v2Clean: true,
+            v3CashierClean: true,
             updatedAt: new Date().toISOString()
           });
           await batch.commit();
@@ -949,7 +229,10 @@ class StoreState {
             const fixedName = String(data.storeName || "").includes("الشربنوبي") || !data.storeName
               ? "مصطفى الشرنوبي"
               : data.storeName;
-            this.state.settings = { ...DEFAULT_SETTINGS, ...data, storeName: fixedName };
+            const fixedCashier = !data.cashierName || String(data.cashierName).trim() === "أحمد محمود"
+              ? "مصطفى الشرنوبي"
+              : data.cashierName;
+            this.state.settings = { ...DEFAULT_SETTINGS, ...data, storeName: fixedName, cashierName: fixedCashier };
           }
           this.state.firebaseStatus = "connected";
           this._notify();
@@ -981,36 +264,6 @@ class StoreState {
     listenCol("invoices", "invoices");
     listenCol("contacts", "contacts");
     listenCol("serialQueue", "serialQueue");
-  }
-
-  async seedDemoData(silent = false) {
-    const seed = getDemoSeedData();
-    // Apply locally immediately
-    this.state.settings = seed.settings;
-    this.state.iphones = seed.iphones;
-    this.state.accessories = seed.accessories;
-    this.state.invoices = seed.invoices;
-    this.state.contacts = seed.contacts;
-    this.state.serialQueue = seed.serialQueue;
-    this._notify();
-
-    try {
-      const batch = writeBatch(db);
-      batch.set(doc(db, "settings", "store"), seed.settings);
-      seed.iphones.forEach((item) => batch.set(doc(db, "iphones", item.id), item));
-      seed.accessories.forEach((item) => batch.set(doc(db, "accessories", item.id), item));
-      seed.contacts.forEach((item) => batch.set(doc(db, "contacts", item.id), item));
-      seed.invoices.forEach((item) => batch.set(doc(db, "invoices", item.id), item));
-      seed.serialQueue.forEach((item) => batch.set(doc(db, "serialQueue", item.id), item));
-      await batch.commit();
-      this.state.firebaseStatus = "connected";
-      this._notify();
-      return true;
-    } catch (err) {
-      if (!silent) throw err;
-      console.warn("Seed to Firestore failed (using local cache):", err);
-      return false;
-    }
   }
 
   // ---------- iPhones ----------
@@ -1055,7 +308,7 @@ class StoreState {
     const nowISO = new Date().toISOString();
     const nowLabel = `${todayISO(0)} ${new Date().toTimeString().slice(0, 5)}`;
     const id = `ip_${check.imei}`;
-    const actor = this.state.settings.cashierName || "أحمد محمود";
+    const actor = this.state.settings.cashierName || "مصطفى الشرنوبي";
     const buyPrice = Number(payload.buyPrice) || 0;
     const sellPrice = Number(payload.sellPrice) || 0;
     const entryDate = payload.entryDate || todayISO(0);
@@ -1067,6 +320,11 @@ class StoreState {
       model: payload.model,
       storage: payload.storage,
       color: payload.color || "أصلي",
+      partNumber: String(payload.partNumber || "").trim().toUpperCase(),
+      fmiStatus: payload.fmiStatus || "Off",
+      iosVersion: String(payload.iosVersion || "18.2").trim(),
+      simStatus: payload.simStatus || "Unlocked",
+      workingStatus: payload.workingStatus || (String(payload.defects || "").trim() ? "Check Notes" : "100% Working Phone"),
       imei: check.imei,
       serial: check.serial,
       batteryHealth: Number(payload.batteryHealth) || 100,
@@ -1218,7 +476,7 @@ class StoreState {
 
     const nowISO = new Date().toISOString();
     const nowLabel = `${todayISO(0)} ${new Date().toTimeString().slice(0, 5)}`;
-    const actor = this.state.settings.cashierName || "أحمد محمود";
+    const actor = this.state.settings.cashierName || "مصطفى الشرنوبي";
 
     const changes = [];
     if (updates.sellPrice !== undefined && Number(updates.sellPrice) !== Number(existing.sellPrice)) {
@@ -1352,7 +610,7 @@ class StoreState {
     const nowISO = new Date().toISOString();
     const dateStr = todayISO(0);
     const nowLabel = `${dateStr} ${new Date().toTimeString().slice(0, 5)}`;
-    const actor = this.state.settings.cashierName || "أحمد محمود";
+    const actor = this.state.settings.cashierName || "مصطفى الشرنوبي";
     const invId = payload.id || `inv_${Date.now()}`;
     const invoiceNumber =
       payload.invoiceNumber || `INV-${new Date().getFullYear()}-${String(Math.floor(1000 + Math.random() * 9000))}`;

@@ -1,6 +1,6 @@
 import { store } from "../firebase.js";
 import { initLayout, toast } from "../layout.js";
-import { escapeHtml, printDeviceBarcodeLabel } from "../print.js";
+import { escapeHtml, printDeviceDiagnosticSticker, printSerialStickers } from "../print.js";
 import { openCameraOcrModal, openDeviceProfileModal } from "../scanner-ocr.js";
 
 document.getElementById("fileNotice")?.remove();
@@ -72,6 +72,10 @@ function openModal(device = null, prefillCode = "") {
     document.getElementById("ipModel").value = device.model;
     document.getElementById("ipStorage").value = device.storage;
     document.getElementById("ipColor").value = device.color || "";
+    document.getElementById("ipPartNumber").value = device.partNumber || "";
+    document.getElementById("ipIosVersion").value = device.iosVersion || "18.2";
+    document.getElementById("ipFmiStatus").value = device.fmiStatus || "Off";
+    document.getElementById("ipSimStatus").value = device.simStatus || "Unlocked";
     imeiInput.value = device.imei;
     serialInput.value = device.serial;
     document.getElementById("ipBattery").value = device.batteryHealth;
@@ -133,15 +137,21 @@ document.getElementById("focusImeiBtn")?.addEventListener("click", () => {
 });
 
 async function submitIphone(andPrint = false) {
+  const defectsVal = document.getElementById("ipDefects").value.trim();
   const payload = {
     model: document.getElementById("ipModel").value,
     storage: document.getElementById("ipStorage").value,
     color: document.getElementById("ipColor").value.trim(),
+    partNumber: document.getElementById("ipPartNumber").value.trim().toUpperCase(),
+    iosVersion: document.getElementById("ipIosVersion").value.trim() || "18.2",
+    fmiStatus: document.getElementById("ipFmiStatus").value,
+    simStatus: document.getElementById("ipSimStatus").value,
+    workingStatus: defectsVal ? "Check Notes" : "100% Working Phone",
     imei: imeiInput.value.trim(),
     serial: serialInput.value.trim().toUpperCase(),
     batteryHealth: Number(document.getElementById("ipBattery").value),
     condition: document.getElementById("ipCondition").value,
-    defects: document.getElementById("ipDefects").value.trim(),
+    defects: defectsVal,
     buyPrice: Number(buyPriceInput.value),
     sellPrice: Number(sellPriceInput.value),
     supplierName: document.getElementById("ipSupplier").value.trim(),
@@ -159,7 +169,7 @@ async function submitIphone(andPrint = false) {
     }
     closeModal();
     if (andPrint && saved) {
-      printDeviceBarcodeLabel(saved, store.state.settings);
+      printDeviceDiagnosticSticker(saved, store.state.settings);
     }
   } catch (err) {
     toast(err.message || "حدث خطأ في حفظ الجهاز", "error");
@@ -263,7 +273,8 @@ function renderTable(state) {
           </td>
           <td class="px-3 py-3.5">
             <div class="flex items-center gap-1">
-              <button type="button" data-ip-print="${p.id}" title="طباعة ملصق باركود" class="w-8 h-8 rounded bg-surface-variant hover:bg-primary-container text-primary flex items-center justify-center"><span class="material-symbols-outlined text-[18px]">qr_code_2</span></button>
+              <button type="button" data-ip-diag="${p.id}" title="طباعة استيكر مواصفات وفحص الجهاز" class="w-8 h-8 rounded bg-primary-container hover:bg-primary hover:text-on-primary text-primary flex items-center justify-center"><span class="material-symbols-outlined text-[18px]">fact_check</span></button>
+              <button type="button" data-ip-print="${p.id}" title="طباعة باركود السيريال فقط" class="w-8 h-8 rounded bg-surface-variant hover:bg-primary-container text-primary flex items-center justify-center"><span class="material-symbols-outlined text-[18px]">qr_code_2</span></button>
               <button type="button" data-ip-edit="${p.id}" title="تعديل" class="w-8 h-8 rounded bg-surface-variant hover:bg-primary-container text-primary flex items-center justify-center"><span class="material-symbols-outlined text-[18px]">edit</span></button>
               <button type="button" data-ip-view="${p.id}" title="تفاصيل كاملة" class="w-8 h-8 rounded bg-surface-variant hover:bg-primary-container text-primary flex items-center justify-center"><span class="material-symbols-outlined text-[18px]">visibility</span></button>
               ${
@@ -278,10 +289,17 @@ function renderTable(state) {
     })
     .join("");
 
+  tbody.querySelectorAll("[data-ip-diag]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const dev = store.state.iphones.find((x) => x.id === btn.dataset.ipDiag);
+      if (dev) printDeviceDiagnosticSticker(dev, store.state.settings);
+    });
+  });
+
   tbody.querySelectorAll("[data-ip-print]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const dev = store.state.iphones.find((x) => x.id === btn.dataset.ipPrint);
-      if (dev) printDeviceBarcodeLabel(dev, store.state.settings);
+      if (dev) printSerialStickers([{ code: dev.imei, copies: 1 }], store.state.settings);
     });
   });
 

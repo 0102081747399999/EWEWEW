@@ -1,9 +1,11 @@
 import { store } from "../firebase.js";
 import { initLayout, toast } from "../layout.js";
 import {
+  buildDeviceDiagnosticStickerHtml,
   buildSerialOnlyStickerHtml,
   buildThermalReceiptHtml,
   printA4Report,
+  printDeviceDiagnosticSticker,
   printSerialStickers,
   printThermalReceipt
 } from "../print.js";
@@ -27,10 +29,27 @@ const autoPrintEl = document.getElementById("setAutoPrint");
 const receiptTplEl = document.getElementById("setReceiptTemplate");
 const labelPrinterEl = document.getElementById("setLabelPrinter");
 const labelSizeEl = document.getElementById("setLabelSize");
+const diagHeaderModeEl = document.getElementById("setDiagHeaderMode");
 const a4PrinterEl = document.getElementById("setA4Printer");
 const thermalPreviewBox = document.getElementById("thermalPreviewBox");
 const labelPreviewBox = document.getElementById("labelPreviewBox");
+const diagPreviewBox = document.getElementById("diagPreviewBox");
 const fbStatusPill = document.getElementById("fbStatusPill");
+
+const SAMPLE_DIAG_DEVICE = {
+  model: "iPhone 13 Pro",
+  partNumber: "MLVC3LL/A",
+  storage: "256GB",
+  simStatus: "Unlocked",
+  imei: "354619647563633",
+  serial: "F2LZN892Q19A",
+  fmiStatus: "Off",
+  iosVersion: "18.2",
+  color: "Graphite",
+  workingStatus: "100% Working Phone",
+  batteryHealth: 86,
+  entryDate: "2026-11-20"
+};
 
 function getDraftSettings() {
   return {
@@ -47,17 +66,18 @@ function getDraftSettings() {
     receiptTemplate: receiptTplEl.value,
     labelPrinterName: labelPrinterEl.value,
     labelSize: labelSizeEl.value,
+    diagHeaderMode: diagHeaderModeEl.value,
     a4PrinterName: a4PrinterEl.value
   };
 }
 
 function getSampleInvoice(type) {
   return {
-    invoiceNumber: type === "purchase" ? "PUR-2026-0312" : "INV-2026-0842",
+    invoiceNumber: type === "purchase" ? "PUR-2026-0001" : "INV-2026-0001",
     type: type === "purchase" ? "purchase" : "sale",
     date: new Date().toISOString().slice(0, 10),
-    customerName: type === "purchase" ? "شركة النخبة للاستيراد" : "كريم عبد الله محمد",
-    customerPhone: "01029485712",
+    customerName: type === "purchase" ? "مورد أجهزة" : "عميل نقدي",
+    customerPhone: "01000000000",
     items: [
       {
         kind: "iphone",
@@ -89,7 +109,8 @@ function renderPreviews() {
   }
 
   thermalPreviewBox.innerHTML = buildThermalReceiptHtml(getSampleInvoice(draft.receiptTemplate), draft);
-  labelPreviewBox.innerHTML = buildSerialOnlyStickerHtml({ code: "354892104829104", codeType: "IMEI" }, draft);
+  labelPreviewBox.innerHTML = buildSerialOnlyStickerHtml({ code: "354619647563633" }, draft);
+  diagPreviewBox.innerHTML = buildDeviceDiagnosticStickerHtml(SAMPLE_DIAG_DEVICE, draft);
 }
 
 // Logo upload (resize to 200x200 max so it fits comfortably in Firestore document)
@@ -118,7 +139,7 @@ document.getElementById("removeLogoBtn")?.addEventListener("click", () => {
   renderPreviews();
 });
 
-[subtitleEl, phoneEl, cashierEl, shiftEl, addressEl, footerEl, thermalPrinterEl, autoPrintEl, receiptTplEl, labelPrinterEl, labelSizeEl, a4PrinterEl].forEach((el) => {
+[subtitleEl, phoneEl, cashierEl, shiftEl, addressEl, footerEl, thermalPrinterEl, autoPrintEl, receiptTplEl, labelPrinterEl, labelSizeEl, diagHeaderModeEl, a4PrinterEl].forEach((el) => {
   el?.addEventListener("input", renderPreviews);
   el?.addEventListener("change", renderPreviews);
 });
@@ -139,7 +160,12 @@ document.getElementById("testThermalBtn")?.addEventListener("click", () => {
 
 document.getElementById("testLabelBtn")?.addEventListener("click", () => {
   const draft = getDraftSettings();
-  printSerialStickers([{ code: "354892104829104", codeType: "IMEI", copies: 1 }], draft);
+  printSerialStickers([{ code: "354619647563633", copies: 1 }], draft);
+});
+
+document.getElementById("testDiagBtn")?.addEventListener("click", () => {
+  const draft = getDraftSettings();
+  printDeviceDiagnosticSticker(SAMPLE_DIAG_DEVICE, draft);
 });
 
 document.getElementById("testA4Btn")?.addEventListener("click", () => {
@@ -208,6 +234,7 @@ store.subscribe((state) => {
     receiptTplEl.value = s.receiptTemplate || "sale";
     labelPrinterEl.value = s.labelPrinterName || "Xprinter XP-365B Barcode (USB002)";
     labelSizeEl.value = s.labelSize || "50x25";
+    diagHeaderModeEl.value = s.diagHeaderMode || "clean";
     a4PrinterEl.value = s.a4PrinterName || "HP LaserJet Pro M404dn";
     renderPreviews();
   }
