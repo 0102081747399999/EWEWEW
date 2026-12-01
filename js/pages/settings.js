@@ -34,7 +34,7 @@ const fbStatusPill = document.getElementById("fbStatusPill");
 
 function getDraftSettings() {
   return {
-    storeName: storeNameEl.value.trim() || "مصطفى الشربنوبي",
+    storeName: storeNameEl.value.trim() || "مصطفى الشرنوبي",
     storeSubtitle: subtitleEl.value.trim(),
     phone: phoneEl.value.trim(),
     cashierName: cashierEl.value.trim(),
@@ -170,14 +170,13 @@ document.getElementById("exportBackupBtn")?.addEventListener("click", () => {
   toast("تم تصدير النسخة الاحتياطية بنجاح", "success");
 });
 
-document.getElementById("reseedDemoBtn")?.addEventListener("click", async () => {
-  if (!confirm("هل تريد استعادة البيانات التجريبية الافتراضية؟ سيتم تحديث السجلات في Firebase.")) return;
+document.getElementById("resetAllZeroBtn")?.addEventListener("click", async () => {
+  if (!confirm("هل أنت متأكد من تصفير كافة البيانات (الأجهزة، الإكسسوارات، الفواتير، العملاء، وقائمة الطباعة) والبدء من الصفر؟")) return;
   try {
-    await store.seedDemoData(false);
-    populated = false;
-    toast("تمت استعادة البيانات التجريبية في Firebase بنجاح", "success");
+    await store.resetAllDataToZero();
+    toast("تم تصفير كافة البيانات في Firebase بنجاح — الموقع جاهز للبدء من الصفر", "success");
   } catch (err) {
-    toast("تمت الاستعادة محلياً (تحقق من صلاحيات Firestore للكتابة)", "warning");
+    toast("تم التصفير محلياً (تحقق من صلاحيات Firestore)", "warning");
   }
 });
 
@@ -196,7 +195,7 @@ store.subscribe((state) => {
   if (!populated && state.settings) {
     populated = true;
     const s = state.settings;
-    storeNameEl.value = s.storeName || "مصطفى الشربنوبي";
+    storeNameEl.value = s.storeName || "مصطفى الشرنوبي";
     subtitleEl.value = s.storeSubtitle || "";
     phoneEl.value = s.phone || "";
     cashierEl.value = s.cashierName || "";

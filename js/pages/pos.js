@@ -1,7 +1,7 @@
 import { store } from "../firebase.js";
 import { initLayout, toast } from "../layout.js";
 import { escapeHtml, printThermalReceipt } from "../print.js";
-import { openCameraOcrModal } from "../scanner-ocr.js";
+import { initGlobalBarcodeListener, openCameraOcrModal } from "../scanner-ocr.js";
 
 document.getElementById("fileNotice")?.remove();
 initLayout("pos");
@@ -396,6 +396,11 @@ document.getElementById("posCameraBtn")?.addEventListener("click", () => {
       handleScannedOrEnteredCode(value);
     }
   });
+});
+
+// Global Barcode Gun support even when input isn't focused
+initGlobalBarcodeListener((code) => {
+  handleScannedOrEnteredCode(code);
 });
 
 // Customer autocomplete & quick cash

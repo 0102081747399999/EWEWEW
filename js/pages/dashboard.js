@@ -224,12 +224,14 @@ function renderDashboard(state) {
     .slice(0, 4);
   const maxUnits = Math.max(1, ...topList.map((t) => t[1]));
 
-  topDevicesBox.innerHTML = topList.length
-    ? topList
-        .map(([name, count], idx) => {
-          const pct = Math.max(12, Math.round((count / maxUnits) * 100));
-          const barColor = idx % 2 === 0 ? "bg-accent" : "bg-primary";
-          return `
+  topDevicesBox.innerHTML =
+    topList.length && topList.some((t) => t[1] > 0)
+      ? topList
+          .filter((t) => t[1] > 0)
+          .map(([name, count], idx) => {
+            const pct = Math.max(12, Math.round((count / maxUnits) * 100));
+            const barColor = idx % 2 === 0 ? "bg-accent" : "bg-primary";
+            return `
           <div class="flex flex-col gap-gutter-xs">
             <div class="flex items-center justify-between gap-2">
               <span class="font-label text-label-md text-on-surface truncate">${escapeHtml(name)}</span>
@@ -240,9 +242,12 @@ function renderDashboard(state) {
             </div>
           </div>
         `;
-        })
-        .join("")
-    : `<p class="text-body-md text-on-surface-variant">لا توجد مبيعات أجهزة مسجلة بعد.</p>`;
+          })
+          .join("")
+      : `<div class="py-8 text-center text-on-surface-variant flex flex-col items-center gap-2">
+          <span class="material-symbols-outlined text-[32px] text-outline">phone_iphone</span>
+          <p class="font-body text-body-md">لا توجد مبيعات أجهزة مسجلة بعد — ستظهر هنا فور إتمام أول فاتورة بيع.</p>
+         </div>`;
 
   // 4. Actionable Alerts (Low-stock accessories + Aging iPhones > 30 days)
   const alerts = [];

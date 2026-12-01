@@ -1,7 +1,13 @@
 /**
- * نظام مصطفى الشربنوبي — وحدة الطباعة والباركود
+ * نظام مصطفى الشرنوبي — وحدة الطباعة والباركود
  * Supports: 80mm Thermal Receipts, Serial-Only Barcode Labels (no prices), Device Labels, and A4 Reports
  */
+
+function resolveStoreName(settings) {
+  const raw = String(settings?.storeName || "").trim();
+  if (!raw || raw.includes("الشربنوبي")) return "مصطفى الشرنوبي";
+  return raw;
+}
 
 export function escapeHtml(str) {
   return String(str ?? "")
@@ -53,7 +59,7 @@ export function generateBarcodeSVG(code, { height = 42, width = 220 } = {}) {
  * Builds HTML for an 80mm thermal receipt (used both for live preview & printing)
  */
 export function buildThermalReceiptHtml(invoice, settings) {
-  const storeName = escapeHtml(settings?.storeName || "مصطفى الشربنوبي");
+  const storeName = escapeHtml(resolveStoreName(settings));
   const subtitle = escapeHtml(settings?.storeSubtitle || "للموبايلات والإكسسوارات");
   const phone = escapeHtml(settings?.phone || "");
   const address = escapeHtml(settings?.address || "");
@@ -165,7 +171,7 @@ export function buildThermalReceiptHtml(invoice, settings) {
  * Builds HTML for a Serial-Only Thermal Sticker (Strictly NO prices!)
  */
 export function buildSerialOnlyStickerHtml(item, settings) {
-  const storeName = escapeHtml(settings?.storeName || "مصطفى الشربنوبي");
+  const storeName = escapeHtml(resolveStoreName(settings));
   const size = settings?.labelSize || "50x25";
   const widthMap = { "40x20": "40mm", "50x25": "50mm", "58x30": "58mm" };
   const w = widthMap[size] || "50mm";
@@ -210,7 +216,7 @@ export function printSerialStickers(items, settings) {
 }
 
 export function printDeviceBarcodeLabel(device, settings) {
-  const storeName = escapeHtml(settings?.storeName || "مصطفى الشربنوبي");
+  const storeName = escapeHtml(resolveStoreName(settings));
   const html = `
     <div dir="rtl" style="width:58mm;padding:8px 10px;border:1px solid #CBD5E1;border-radius:6px;background:#FFFFFF;color:#111C44;text-align:center;font-family:'Cairo',sans-serif;margin:8px auto;">
       <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:800;border-bottom:1px solid #E2E8F0;padding-bottom:3px;margin-bottom:4px;">
@@ -227,7 +233,7 @@ export function printDeviceBarcodeLabel(device, settings) {
 }
 
 export function printA4Report(title, subtitle, columns, rows, summaryHtml, settings) {
-  const storeName = escapeHtml(settings?.storeName || "مصطفى الشربنوبي");
+  const storeName = escapeHtml(resolveStoreName(settings));
   const phone = escapeHtml(settings?.phone || "");
   const address = escapeHtml(settings?.address || "");
 

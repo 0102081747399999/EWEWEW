@@ -1,7 +1,7 @@
 import { store } from "../firebase.js";
 import { initLayout, toast } from "../layout.js";
 import { escapeHtml } from "../print.js";
-import { openDeviceProfileModal, parseOcrCandidate } from "../scanner-ocr.js";
+import { initGlobalBarcodeListener, openDeviceProfileModal, parseOcrCandidate } from "../scanner-ocr.js";
 
 document.getElementById("fileNotice")?.remove();
 initLayout("scanner");
@@ -71,11 +71,9 @@ gunInput?.addEventListener("keydown", (e) => {
 
 document.getElementById("gunLookupBtn")?.addEventListener("click", () => lookupCode(gunInput.value));
 
-document.querySelectorAll("[data-test-scan]").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    gunInput.value = btn.dataset.testScan;
-    lookupCode(btn.dataset.testScan);
-  });
+initGlobalBarcodeListener((code) => {
+  if (gunInput) gunInput.value = code;
+  lookupCode(code);
 });
 
 // Embedded Camera OCR Scanner

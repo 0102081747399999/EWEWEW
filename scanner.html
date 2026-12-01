@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>قارئ الباركود والكاميرا OCR — مصطفى الشربنوبي</title>
+  <title>قارئ الباركود والكاميرا OCR — مصطفى الشرنوبي</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script src="js/tailwind-config.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Red+Hat+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -52,14 +52,15 @@
               <p class="font-body text-body-md">عند مسح الكود: إذا كان مسجلاً في Firebase ستظهر بطاقة الجهاز فوراً، وإذا كان جديداً سيفتح نموذج إضافة آيفون معبأ بالكود تلقائياً.</p>
             </div>
 
-            <!-- Quick Sample Scans -->
+            <!-- Quick Status & Instructions -->
             <div class="border-t border-outline-variant pt-3 flex flex-col gap-2">
-              <span class="font-label text-label-sm text-on-surface-variant">تجربة سريعة:</span>
-              <div class="flex items-center gap-2 flex-wrap">
-                <button type="button" data-test-scan="354892104829104" class="px-2.5 py-1 rounded bg-surface-variant hover:bg-primary-container font-mono text-mono-md text-primary">354892104829104 (موجود)</button>
-                <button type="button" data-test-scan="622104928172" class="px-2.5 py-1 rounded bg-surface-variant hover:bg-primary-container font-mono text-mono-md text-primary">622104928172 (إكسسوار)</button>
-                <button type="button" data-test-scan="359988776655443" class="px-2.5 py-1 rounded bg-warning-container hover:opacity-80 font-mono text-mono-md text-on-warning-container">359988776655443 (غير مسجل)</button>
+              <div class="flex items-center justify-between">
+                <span class="font-label text-label-sm text-success flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-success animate-pulse"></span>
+                  <span>قارئ الباركود (USB / Bluetooth) نشط ومستعد الآن</span>
+                </span>
               </div>
+              <p class="font-body text-body-md text-on-surface-variant">بمجرد توجيه مسدس الباركود على علبة الجهاز أو الإكسسوار، يتم البحث لحظياً في Firebase وعرض النتيجة فوراً.</p>
             </div>
           </section>
 

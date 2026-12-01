@@ -65,7 +65,11 @@ export function initLayout(activePageId) {
 
   const renderChrome = (state) => {
     const settings = state.settings || {};
-    const storeName = escapeHtml(settings.storeName || "مصطفى الشربنوبي");
+    const storeName = escapeHtml(
+      settings.storeName && !String(settings.storeName).includes("الشربنوبي")
+        ? settings.storeName
+        : "مصطفى الشرنوبي"
+    );
     const subtitle = escapeHtml(settings.storeSubtitle || "للموبايلات والإكسسوارات");
     const cashierName = escapeHtml(settings.cashierName || "أحمد محمود");
     const shiftName = escapeHtml(settings.shiftName || "الوردية الصباحية");

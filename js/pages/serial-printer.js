@@ -1,7 +1,7 @@
 import { store } from "../firebase.js";
 import { initLayout, toast } from "../layout.js";
 import { buildSerialOnlyStickerHtml, escapeHtml, generateBarcodeSVG, printSerialStickers } from "../print.js";
-import { openCameraOcrModal } from "../scanner-ocr.js";
+import { initGlobalBarcodeListener, openCameraOcrModal } from "../scanner-ocr.js";
 
 document.getElementById("fileNotice")?.remove();
 initLayout("serial-printer");
@@ -42,6 +42,10 @@ manualInput?.addEventListener("keydown", (e) => {
 });
 
 document.getElementById("addSerialBtn")?.addEventListener("click", () => handleAddCode(manualInput.value));
+
+initGlobalBarcodeListener((code) => {
+  handleAddCode(code);
+});
 
 document.getElementById("serialCameraOcrBtn")?.addEventListener("click", () => {
   openCameraOcrModal({

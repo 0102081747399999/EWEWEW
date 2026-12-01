@@ -65,13 +65,13 @@ export function initGlobalBarcodeListener(onCodeScanned) {
     if (isInput && !active.dataset.globalScan) return;
 
     const now = Date.now();
-    if (now - lastTime > 120) {
+    if (now - lastTime > 180) {
       buffer = "";
     }
     lastTime = now;
 
     if (e.key === "Enter") {
-      if (buffer.length >= 6) {
+      if (buffer.length >= 4) {
         const scanned = buffer.trim();
         buffer = "";
         onCodeScanned(scanned);

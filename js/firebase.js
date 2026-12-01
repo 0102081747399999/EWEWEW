@@ -16,7 +16,7 @@ import {
   orderBy
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-// Firebase Configuration provided for مصطفى الشربنوبي POS/ERP
+// Firebase Configuration provided for مصطفى الشرنوبي POS/ERP
 const firebaseConfig = {
   apiKey: "AIzaSyAkWqNjnZqyQcjVhWPSOeM88fiAfia-jtk",
   authDomain: "ewewew-142de.firebaseapp.com",
@@ -39,13 +39,16 @@ export { analytics };
 
 export const db = getFirestore(app);
 
-const CACHE_KEY = "sharnooby_pos_cache_v1";
+const CACHE_KEY = "sharnooby_pos_v2";
+try {
+  localStorage.removeItem("sharnooby_pos_cache_v1");
+} catch (_) {}
 
 export const DEFAULT_SETTINGS = {
-  storeName: "مصطفى الشربنوبي",
+  storeName: "مصطفى الشرنوبي",
   storeSubtitle: "للموبايلات والإكسسوارات",
   phone: "01009876543",
-  address: "القاهرة — شارع عبد العزيز، مول الشربنوبي، الدور الأول",
+  address: "القاهرة — شارع عبد العزيز، مول الشرنوبي، الدور الأول",
   logoDataUrl: "",
   receiptFooter: "الضمان ساري لمدة 14 يوماً ضد عيوب الصناعة بشرط إحضار أصل الفاتورة وعدم وجود كسر أو سوء استخدام.",
   thermalPrinterName: "XP-80C Thermal Receipt (USB001)",
@@ -56,6 +59,22 @@ export const DEFAULT_SETTINGS = {
   a4PrinterName: "HP LaserJet Pro M404dn",
   cashierName: "أحمد محمود",
   shiftName: "الوردية الصباحية"
+};
+
+const OLD_DEMO_IDS = {
+  iphones: [
+    "ip_354892104829104",
+    "ip_359102847561209",
+    "ip_358291047281903",
+    "ip_351120938475610",
+    "ip_357749201938472",
+    "ip_356610293847511",
+    "ip_352291038471122"
+  ],
+  accessories: ["acc_1", "acc_2", "acc_3", "acc_4", "acc_5", "acc_6", "acc_7"],
+  contacts: ["cnt_cus_1", "cnt_cus_2", "cnt_cus_3", "cnt_sup_1", "cnt_sup_2", "cnt_sup_3"],
+  invoices: ["inv_seed_1", "inv_seed_2", "inv_seed_3", "inv_seed_4", "inv_pur_1", "inv_pur_2"],
+  serialQueue: ["sq_1", "sq_2"]
 };
 
 function todayISO(offsetDays = 0) {
@@ -168,7 +187,7 @@ function getDemoSeedData() {
             action: "شراء عميل (Trade-in)",
             details: "تم فحص الجهاز واستلامه من العميل طارق حسني",
             price: 23500,
-            actor: "مصطفى الشربنوبي"
+            actor: "مصطفى الشرنوبي"
           }
         ],
         createdAt: `${d5}T16:40:00.000Z`
@@ -200,7 +219,7 @@ function getDemoSeedData() {
             action: "شراء ودخول المخزن",
             details: "دخول المخزن — بطارية 86%",
             price: 21000,
-            actor: "مصطفى الشربنوبي"
+            actor: "مصطفى الشرنوبي"
           }
         ],
         createdAt: `${d34}T12:00:00.000Z`
@@ -271,7 +290,7 @@ function getDemoSeedData() {
             action: "تعديل السعر",
             details: "تحديث سعر البيع المقترح إلى 54,000 ج.م",
             price: 54000,
-            actor: "مصطفى الشربنوبي"
+            actor: "مصطفى الشرنوبي"
           },
           {
             date: `${d0} 10:15`,
@@ -864,17 +883,35 @@ class StoreState {
 
   async _startSync() {
     try {
-      // Check if Firestore already has settings or iphones; if empty, seed realistic data
-      const settingsSnap = await getDoc(doc(db, "settings", "store"));
+      const settingsRef = doc(db, "settings", "store");
+      const settingsSnap = await getDoc(settingsRef);
+
       if (!settingsSnap.exists()) {
-        const iphonesSnap = await getDocs(collection(db, "iphones"));
-        if (iphonesSnap.empty) {
-          await this.seedDemoData(true);
-        } else {
-          await setDoc(doc(db, "settings", "store"), {
+        // Fresh clean start: zero invoices, zero devices, corrected store name
+        await setDoc(settingsRef, {
+          ...DEFAULT_SETTINGS,
+          v2Clean: true,
+          updatedAt: new Date().toISOString()
+        });
+      } else {
+        const cur = settingsSnap.data() || {};
+        if (!cur.v2Clean) {
+          // Remove old v1 demo seed records if present & fix store name typo
+          const batch = writeBatch(db);
+          if (cur.seededAt) {
+            for (const [colName, ids] of Object.entries(OLD_DEMO_IDS)) {
+              ids.forEach((id) => batch.delete(doc(db, colName, id)));
+            }
+          }
+          batch.set(settingsRef, {
             ...DEFAULT_SETTINGS,
-            seededAt: new Date().toISOString()
+            ...cur,
+            storeName: "مصطفى الشرنوبي",
+            address: String(cur.address || DEFAULT_SETTINGS.address).replace(/الشربنوبي/g, "الشرنوبي"),
+            v2Clean: true,
+            updatedAt: new Date().toISOString()
           });
+          await batch.commit();
         }
       }
 
@@ -887,16 +924,6 @@ class StoreState {
       console.error("Firestore init error:", err);
       this.state.firebaseStatus = "error";
       this.state.firebaseError = err?.message || "تعذر الاتصال بقاعدة بيانات Firebase";
-      // Fallback to demo data locally if cache was empty so UI remains fully usable
-      if (this.state.iphones.length === 0 && this.state.accessories.length === 0) {
-        const seed = getDemoSeedData();
-        this.state.iphones = seed.iphones;
-        this.state.accessories = seed.accessories;
-        this.state.invoices = seed.invoices;
-        this.state.contacts = seed.contacts;
-        this.state.serialQueue = seed.serialQueue;
-        this.state.settings = seed.settings;
-      }
       this.state.ready = true;
       this._notify();
     }
@@ -918,7 +945,11 @@ class StoreState {
         doc(db, "settings", "store"),
         (snap) => {
           if (snap.exists()) {
-            this.state.settings = { ...DEFAULT_SETTINGS, ...snap.data() };
+            const data = snap.data();
+            const fixedName = String(data.storeName || "").includes("الشربنوبي") || !data.storeName
+              ? "مصطفى الشرنوبي"
+              : data.storeName;
+            this.state.settings = { ...DEFAULT_SETTINGS, ...data, storeName: fixedName };
           }
           this.state.firebaseStatus = "connected";
           this._notify();
@@ -1631,12 +1662,14 @@ class StoreState {
     }
   }
 
-  // ---------- Settings ----------
+  // ---------- Settings & Reset ----------
   async saveSettings(updates) {
+    const rawName = String(updates.storeName || this.state.settings.storeName || "مصطفى الشرنوبي").trim();
     const updated = {
       ...this.state.settings,
       ...updates,
-      storeName: String(updates.storeName || this.state.settings.storeName || "مصطفى الشربنوبي").trim(),
+      storeName: rawName.includes("الشربنوبي") ? "مصطفى الشرنوبي" : rawName,
+      v2Clean: true,
       updatedAt: new Date().toISOString()
     };
     this.state.settings = updated;
@@ -1647,6 +1680,29 @@ class StoreState {
       console.warn("Firebase saveSettings fallback:", err);
     }
     return updated;
+  }
+
+  async resetAllDataToZero() {
+    const cols = ["iphones", "accessories", "invoices", "contacts", "serialQueue"];
+    this.state.iphones = [];
+    this.state.accessories = [];
+    this.state.invoices = [];
+    this.state.contacts = [];
+    this.state.serialQueue = [];
+    this._notify();
+
+    try {
+      const batch = writeBatch(db);
+      for (const colName of cols) {
+        const snap = await getDocs(collection(db, colName));
+        snap.forEach((d) => batch.delete(doc(db, colName, d.id)));
+      }
+      await batch.commit();
+      return true;
+    } catch (err) {
+      console.warn("Firebase resetAllDataToZero fallback:", err);
+      throw err;
+    }
   }
 
   // ---------- Global Code Lookup ----------
